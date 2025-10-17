@@ -35,7 +35,7 @@ export function Controls({
   const { dice, gameLog } = gameState;
 
   return (
-    <div className="absolute left-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-6 p-6 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl">
+    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-6 p-6 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl">
       <div className="flex gap-4">
         <DiceIcon value={dice[0]} isRolling={isRolling} />
         <DiceIcon value={dice[1]} isRolling={isRolling} />
