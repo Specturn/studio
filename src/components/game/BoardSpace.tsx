@@ -54,11 +54,10 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isBottomRow = index > 0 && index < 10;
   const isLeftCol = index > 10 && index < 20;
   const isRightCol = index > 30 && index < 40;
-  const isHorizontal = isTopRow || isBottomRow;
 
-  const baseClasses = "flex items-center justify-center border border-foreground/10 text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
+  const baseClasses = "flex items-center justify-center text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
   const cornerClasses = "flex-col p-2";
-  const sideClasses = `p-1 ${isHorizontal ? 'flex-col' : 'flex-row'}`;
+  const sideClasses = "p-1 flex-col";
   
   const owner = players.find(p => space.type === 'property' && p.properties.includes(space.id));
   
@@ -67,32 +66,20 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       style={getGridPosition(index)}
       className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
-      <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
-      <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
-              "absolute h-2",
+              "absolute h-2 w-full",
               groupColors[(space as PropertySpace).group],
               isTopRow && 'left-0 right-0 top-0',
               isBottomRow && 'left-0 right-0 top-0',
-              isLeftCol && 'right-0 top-0 bottom-0 w-2',
-              isRightCol && 'left-0 top-0 bottom-0 w-2',
+              isLeftCol && 'right-0 top-0 bottom-0 w-2 h-full',
+              isRightCol && 'left-0 top-0 bottom-0 w-2 h-full',
             )}
           />
       )}
        <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
-             {isCorner ? (
-              <>
-                <BoardSpaceIcon space={space} className="w-8 h-8 drop-shadow-sm" />
-                <p className="font-bold uppercase tracking-tight text-xs mt-1 text-center">{space.name}</p>
-              </>
-            ) : (
-                <>
-                    <BoardSpaceIcon space={space} className="w-8 h-8 drop-shadow-sm" />
-                    <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
-                </>
-            )}
+            <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
         </div>
          {owner && (
             <div 
