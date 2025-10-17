@@ -38,7 +38,8 @@ import {
   DatabaseZap,
   Puzzle,
   Joystick,
-  VrToch,
+  Headset,
+  CloudCog,
 } from "lucide-react";
 
 type BoardSpaceIconProps = {
@@ -128,7 +129,7 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
         case "Game Engine":
           return <Puzzle {...props} />;
         case "VR Headset":
-          return <Joystick {...props} />;
+          return <Headset {...props} />;
 
         // ISP
         case "Tier 1 ISP":
@@ -139,8 +140,9 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
         
         // Cloud Service
         case "Cloud Storage":
+          return <Database {...props} />;
         case "Cloud Compute":
-          return <Cloud {...props} />;
+          return <CloudCog {...props} />;
 
         default:
           return <DollarSign {...props} />;
