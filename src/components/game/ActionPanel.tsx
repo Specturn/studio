@@ -12,12 +12,21 @@ import {
   Dice5,
   Dice6,
   Crown,
+  Settings,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { PlayerPropertyCard } from "./PlayerPropertyCard";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "../ui/label";
 
 const DiceIcon = ({ value }: { value: number }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -29,6 +38,7 @@ type ActionPanelProps = {
   gameState: GameState;
   onRollDice: () => void;
   onEndTurn: () => void;
+  onSetCurrentPlayer: (playerIndex: number) => void;
   isRolling: boolean;
 };
 
@@ -36,6 +46,7 @@ export function ActionPanel({
   gameState,
   onRollDice,
   onEndTurn,
+  onSetCurrentPlayer,
   isRolling,
 }: ActionPanelProps) {
   const { players, currentPlayerIndex, dice, gameLog } = gameState;
@@ -150,6 +161,37 @@ export function ActionPanel({
             </div>
           </ScrollArea>
         </div>
+        
+        <Separator />
+        
+        <div className="space-y-3 rounded-lg border border-yellow-500/50 p-3">
+            <div className="flex items-center gap-2 text-yellow-500">
+                <Settings className="h-4 w-4" />
+                <h4 className="font-semibold text-sm">Developer Tools</h4>
+            </div>
+             <div className="space-y-2">
+                <Label htmlFor="player-switcher" className="text-xs">Switch Player View</Label>
+                <Select
+                    value={String(currentPlayerIndex)}
+                    onValueChange={(val) => onSetCurrentPlayer(Number(val))}
+                >
+                    <SelectTrigger id="player-switcher" className="w-full">
+                        <SelectValue placeholder="Select player" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {players.map((player, index) => (
+                        <SelectItem key={player.id} value={String(index)}>
+                            <div className="flex items-center gap-2">
+                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: player.color }} />
+                                {player.name}
+                            </div>
+                        </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        </div>
+
       </CardContent>
     </Card>
   );

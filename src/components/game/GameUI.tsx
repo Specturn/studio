@@ -155,6 +155,14 @@ export function GameUI() {
     }));
   };
 
+  const handleSetCurrentPlayer = (playerIndex: number) => {
+    setGameState(prev => ({
+        ...prev,
+        currentPlayerIndex: playerIndex,
+        gameLog: [`[DEV] Switched view to ${prev.players[playerIndex].name}.`, ...prev.gameLog].slice(0,50),
+    }));
+  }
+
   const renderModalContent = () => {
     if (!actionModal) return null;
 
@@ -180,7 +188,7 @@ export function GameUI() {
                         <CardContent className="p-4">
                             <h4 className="font-semibold mb-2">Rent</h4>
                             <ul className="text-sm space-y-1">
-                                {space.rent.map((r, i) => (
+                                {space.rent && space.rent.map((r, i) => (
                                     <li key={i} className="flex justify-between">
                                         <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
                                         <span className="font-semibold">${r.toLocaleString()}</span>
@@ -237,6 +245,7 @@ export function GameUI() {
           gameState={gameState}
           onRollDice={handleRollDice}
           onEndTurn={handleEndTurn}
+          onSetCurrentPlayer={handleSetCurrentPlayer}
           isRolling={isRolling}
         />
       </div>
