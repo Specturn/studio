@@ -17,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`font-body antialiased ${inter.variable}`}>
+      <body className={`font-body antialiased ${inter.variable} bg-background`}>
         {children}
         <Toaster />
       </body>

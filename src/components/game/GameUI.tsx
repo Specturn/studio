@@ -385,11 +385,11 @@ export function GameUI() {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col p-4 gap-4">
-      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-stretch min-h-0 gap-4">
+    <div className="min-h-screen w-screen flex flex-col p-4 gap-4">
+      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-start min-h-0 gap-4">
         <PlayerHand gameState={gameState} />
 
-        <div className="flex-grow flex items-center justify-center">
+        <div className="flex-grow flex items-center justify-center min-h-0">
           <GameBoard board={gameState.board} players={gameState.players} />
         </div>
 
