@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { PlayerPropertyCard } from './PlayerPropertyCard';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
+import { Card, CardContent } from '../ui/card';
 
 export function PlayerHand({ gameState }: { gameState: GameState }) {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -16,7 +17,7 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
 
   const ownedProperties = currentPlayer.properties
     .map(propId => board.find(space => space.id === propId))
-    .filter((space): space is PropertySpace => !!space);
+    .filter((space): space is PropertySpace => !!space && (space.type === 'property' || space.type === 'transport-hub' || space.type === 'utility'));
     
   const groupedProperties = ownedProperties.reduce((acc, prop) => {
     const group = prop.group || 'misc';
@@ -31,8 +32,8 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
 
   if (!isExpanded) {
     return (
-        <div className="absolute top-1/2 -translate-y-1/2 left-0 z-30">
-             <Button onClick={() => setIsExpanded(true)} size="icon" className="rounded-l-none">
+        <div className="flex-shrink-0 w-12 flex items-center justify-center">
+             <Button onClick={() => setIsExpanded(true)} size="icon" className="rounded-l-none h-16 w-10">
                 <ArrowRight />
             </Button>
         </div>
@@ -41,7 +42,7 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
 
   return (
     <div className={cn("w-80 flex-shrink-0 flex flex-col items-center gap-4 p-4 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl transition-all duration-300",
-        !isExpanded && "-ml-80"
+        !isExpanded && "w-0 p-0 -mr-4"
     )}>
         <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
@@ -70,7 +71,7 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
 
 
             {groupOrder.map(group => {
-                if (groupedProperties[group]) {
+                if (groupedProperties[group] && groupedProperties[group].length > 0) {
                     return (
                         <div key={group} className="space-y-2">
                             <h4 className="font-semibold text-sm capitalize">{group.replace('-', ' ')}</h4>
@@ -87,5 +88,3 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
     </div>
   );
 }
-
-    
