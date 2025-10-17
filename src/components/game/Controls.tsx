@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { GameState } from "@/lib/game-types";
@@ -9,9 +10,11 @@ import {
   Dice4,
   Dice5,
   Dice6,
+  Settings,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { Separator } from "../ui/separator";
 
 const DiceIcon = ({ value, isRolling }: { value: number, isRolling: boolean }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -32,10 +35,18 @@ export function Controls({
   onEndTurn,
   isRolling,
 }: ControlsProps) {
-  const { dice, gameLog } = gameState;
+  const { dice, gameLog, players, currentPlayerIndex } = gameState;
+  const currentPlayer = players[currentPlayerIndex];
 
   return (
-    <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col items-center gap-6 p-6 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl">
+    <div className="w-80 flex-shrink-0 flex flex-col items-center gap-4 p-4 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl">
+      <h3 className="font-semibold text-lg">
+        Turn:{" "}
+        <span style={{ color: currentPlayer.color }} className="font-bold">
+          {currentPlayer.name}
+        </span>
+      </h3>
+      <Separator />
       <div className="flex gap-4">
         <DiceIcon value={dice[0]} isRolling={isRolling} />
         <DiceIcon value={dice[1]} isRolling={isRolling} />
@@ -54,14 +65,14 @@ export function Controls({
           disabled={isRolling}
           variant="secondary"
           className="w-full"
-            size="lg"
+          size="lg"
         >
           End Turn
         </Button>
       </div>
-      <div className="w-full max-w-xs space-y-2">
+      <div className="w-full space-y-2 flex-grow min-h-0">
         <h4 className="font-semibold text-center">Game Log</h4>
-        <ScrollArea className="h-48 w-full rounded-md border p-3">
+        <ScrollArea className="h-full w-full rounded-md border p-3">
           <div className="text-sm space-y-2">
             {gameLog.map((log, i) => (
               <p key={i}>{log}</p>
@@ -69,6 +80,18 @@ export function Controls({
           </div>
         </ScrollArea>
       </div>
+      <div className="space-y-3 rounded-lg border border-yellow-500/50 p-3 bg-background/50 w-full">
+            <div className="flex items-center gap-2 text-yellow-500">
+                <Settings className="h-4 w-4" />
+                <h4 className="font-semibold text-sm">Developer Tools</h4>
+            </div>
+             <div className="space-y-2">
+                 <Button size="sm" variant="outline" className="w-full" onClick={() => console.log("Trade initiated")}>Propose Trade</Button>
+                 <Button size="sm" variant="outline" className="w-full" onClick={() => console.log("Manage properties")}>Manage Properties</Button>
+            </div>
+        </div>
     </div>
   );
 }
+
+    

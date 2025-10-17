@@ -18,8 +18,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
-import { PlayerInfo } from "./PlayerInfo";
+import { PlayerHud } from "./PlayerHud";
 import { Controls } from "./Controls";
+import { PlayerHand } from "./PlayerHand";
 
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
@@ -387,10 +388,15 @@ export function GameUI() {
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center">
-      <PlayerInfo gameState={gameState} onSetCurrentPlayer={handleSetCurrentPlayer} />
+    <div className="flex h-screen w-screen items-stretch justify-center p-4 gap-4">
+      <PlayerHud 
+        gameState={gameState}
+        onSetCurrentPlayer={handleSetCurrentPlayer}
+       />
       
-      <div className="w-2/3">
+      <PlayerHand gameState={gameState} />
+
+      <div className="flex-grow flex items-center justify-center">
         <GameBoard board={gameState.board} players={gameState.players} />
       </div>
 
@@ -416,3 +422,5 @@ export function GameUI() {
     </div>
   );
 }
+
+    
