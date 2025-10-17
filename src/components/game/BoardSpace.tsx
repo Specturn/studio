@@ -54,7 +54,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isCorner = index % 10 === 0;
   const isHorizontal = (index > 20 && index < 30) || (index > 0 && index < 10);
 
-  const baseClasses = "flex items-center justify-center border border-foreground/10 text-center text-[8px] leading-tight relative overflow-hidden bg-card";
+  const baseClasses = "flex items-center justify-center border border-foreground/10 text-center text-[8px] leading-tight relative overflow-hidden bg-card/50 backdrop-blur-sm";
   const cornerClasses = "flex-col p-2";
   const sideClasses = `p-1 ${isHorizontal ? 'flex-col' : ''}`;
   
@@ -63,27 +63,22 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const spaceContent = (
     <div
       style={style}
-      className={cn(baseClasses, isCorner ? cornerClasses : sideClasses)}
+      className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
-      {space.type === "property" || space.type === "isp" || space.type === "cloud-service" ? (
-        <>
-          <div
+        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))]"></div>
+        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))]"></div>
+      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && (
+        <div
             className={cn(
-              "absolute top-0 left-0 right-0 h-1/4",
+              "absolute top-0 left-0 right-0 h-1.5",
               groupColors[space.group]
             )}
           />
-          <div className="mt-2 flex flex-col items-center justify-center h-full gap-1">
-            <BoardSpaceIcon space={space} className="w-4 h-4" />
-            <p className="font-bold uppercase tracking-tighter px-1">{space.name}</p>
-          </div>
-        </>
-      ) : (
-         <div className={cn("flex flex-col items-center justify-center gap-1 h-full w-full")}>
-            <BoardSpaceIcon space={space} className={cn("w-6 h-6", isCorner ? "w-8 h-8" : "")}/>
-            <p className={cn("font-bold uppercase", isCorner ? "text-xs mt-1" : "")}>{space.name}</p>
-        </div>
       )}
+       <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
+            <BoardSpaceIcon space={space} className={cn("w-5 h-5 drop-shadow-sm", isCorner ? "w-8 h-8" : "")}/>
+            <p className={cn("font-bold uppercase tracking-tight", isCorner ? "text-xs mt-1" : "text-[9px] leading-tight px-1")}>{space.name}</p>
+        </div>
     </div>
   );
 
@@ -96,6 +91,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
             <p className="font-bold">{space.name}</p>
             {space.price && <p>Price: ${space.price.toLocaleString()}</p>}
             {owner && <p>Owner: {owner.name}</p>}
+            {!owner && <p>Not owned</p>}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
