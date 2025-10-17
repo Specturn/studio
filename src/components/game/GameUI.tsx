@@ -368,7 +368,7 @@ export function GameUI() {
                       <BoardSpaceIcon space={space} className="w-10 h-10" />
                     </div>
                     <SheetTitle className="capitalize">{cardType.replace('-', ' ')}</SheetTitle>
-                    <SheetDescription className="sr-only">
+                    <SheetDescription>
                         {card.description}
                     </SheetDescription>
                 </SheetHeader>
@@ -388,24 +388,26 @@ export function GameUI() {
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
   return (
-    <div className="flex h-screen w-screen items-stretch justify-center p-4 gap-4">
+    <div className="h-screen w-screen flex flex-col p-4 gap-4 relative">
       <PlayerHud 
         gameState={gameState}
         onSetCurrentPlayer={handleSetCurrentPlayer}
        />
       
-      <PlayerHand gameState={gameState} />
+      <div className="flex-grow flex items-stretch min-h-0 gap-4">
+        <PlayerHand gameState={gameState} />
 
-      <div className="flex-grow flex items-center justify-center">
-        <GameBoard board={gameState.board} players={gameState.players} />
+        <div className="flex-grow flex items-center justify-center">
+          <GameBoard board={gameState.board} players={gameState.players} />
+        </div>
+
+        <Controls 
+          gameState={gameState}
+          onRollDice={() => handleRollDice()}
+          onEndTurn={handleEndTurn}
+          isRolling={isRolling}
+        />
       </div>
-
-      <Controls 
-        gameState={gameState}
-        onRollDice={() => handleRollDice()}
-        onEndTurn={handleEndTurn}
-        isRolling={isRolling}
-      />
       
       {showAnalystButton && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50">
@@ -422,5 +424,3 @@ export function GameUI() {
     </div>
   );
 }
-
-    
