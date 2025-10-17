@@ -86,30 +86,32 @@ export function GameUI() {
         if (currentPlayer.token === 'analyst' && !currentPlayer.analystAbilityUsed && !isReroll) {
             setShowAnalystButton(true);
         }
+        
+        let passedLaunchpad = false;
+        let launchpadCash = 0;
 
         setGameState((prev) => {
           const newPosition = (currentPlayer.position + totalRoll) % prev.board.length;
           
           const newPlayers = [...prev.players];
-          newPlayers[prev.currentPlayerIndex] = {
-            ...currentPlayer,
-            position: newPosition,
-            analystAbilityUsed: isReroll ? true : currentPlayer.analystAbilityUsed
-          };
+          const playerToUpdate = newPlayers[prev.currentPlayerIndex];
+
+          playerToUpdate.position = newPosition;
+          playerToUpdate.analystAbilityUsed = isReroll ? true : playerToUpdate.analystAbilityUsed;
 
           const landedSpace = prev.board[newPosition];
           const logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
 
           // Pass LAUNCHPAD
           if (newPosition < currentPlayer.position) {
-              const launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
-              newPlayers[prev.currentPlayerIndex].cash += launchpadCash;
-              toast({ title: "Passed LAUNCHPAD!", description: `${currentPlayer.name} collected Ⓢ${launchpadCash}.` });
+              passedLaunchpad = true;
+              launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
+              playerToUpdate.cash += launchpadCash;
           }
 
           // Check space action
           setTimeout(() => {
-            handleSpaceAction(landedSpace, newPlayers[prev.currentPlayerIndex], totalRoll);
+            handleSpaceAction(landedSpace, playerToUpdate, totalRoll);
           }, 500);
 
           return {
@@ -119,6 +121,11 @@ export function GameUI() {
             gameLog: [logMessage, ...prev.gameLog].slice(0, 50),
           };
         });
+        
+        if (passedLaunchpad) {
+            toast({ title: "Passed LAUNCHPAD!", description: `${currentPlayer.name} collected Ⓢ${launchpadCash}.` });
+        }
+
 
         setIsRolling(false);
       }
@@ -238,31 +245,30 @@ export function GameUI() {
 
   const handleBuyProperty = () => {
     if (actionModal?.type !== 'property') return;
-    
+
     const property = actionModal.space as PropertySpace;
+    const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+    let price = property.price;
+
+    if (currentPlayer.cash < price) {
+        toast({ title: "Not enough Specs!", description: "You don't have enough specs to buy this property.", variant: "destructive" });
+        setActionModal(null);
+        return;
+    }
 
     setGameState(prev => {
-        const currentPlayer = prev.players[prev.currentPlayerIndex];
-        let price = property.price;
-
-        if (currentPlayer.cash < price) {
-            toast({ title: "Not enough Specs!", description: "You don't have enough specs to buy this property.", variant: "destructive" });
-            return prev;
-        }
-
         const newPlayers = [...prev.players];
-        newPlayers[prev.currentPlayerIndex] = {
-            ...currentPlayer,
-            cash: currentPlayer.cash - price,
-            properties: [...currentPlayer.properties, property.id]
-        };
-
-        toast({ title: "Property Acquired!", description: `${currentPlayer.name} acquired ${property.name} for Ⓢ${price}.` });
+        const playerToUpdate = newPlayers[prev.currentPlayerIndex];
         
+        playerToUpdate.cash -= price;
+        playerToUpdate.properties.push(property.id);
+
         return { ...prev, players: newPlayers };
     });
+
+    toast({ title: "Property Acquired!", description: `${currentPlayer.name} acquired ${property.name} for Ⓢ${price}.` });
     setActionModal(null);
-  };
+};
 
 
   const handleEndTurn = () => {
@@ -385,13 +391,13 @@ export function GameUI() {
   }
 
   return (
-    <div className="min-h-screen w-screen flex flex-col p-4 gap-4">
-      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-start min-h-0 gap-4">
+    <div className="flex flex-col min-h-screen w-full">
+      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-start gap-4 p-4">
         <PlayerHand gameState={gameState} />
 
-        <div className="flex-grow flex items-center justify-center min-h-0">
+        <main className="flex-grow flex items-center justify-center min-h-0">
           <GameBoard board={gameState.board} players={gameState.players} />
-        </div>
+        </main>
 
         <Controls 
           gameState={gameState}
@@ -417,3 +423,5 @@ export function GameUI() {
     </div>
   );
 }
+
+    
