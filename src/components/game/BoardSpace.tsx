@@ -94,7 +94,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
           <TooltipTrigger asChild>{spaceContent}</TooltipTrigger>
           <TooltipContent>
             <p className="font-bold">{space.name}</p>
-            <p>Price: ${space.price.toLocaleString()}</p>
+            {space.price && <p>Price: ${space.price.toLocaleString()}</p>}
             {owner && <p>Owner: {owner.name}</p>}
           </TooltipContent>
         </Tooltip>
