@@ -1,0 +1,222 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { GameBoard } from "./GameBoard";
+import { ActionPanel } from "./ActionPanel";
+import { initialGameState } from "@/lib/game-data";
+import type { GameState, PropertySpace, BoardSpace, ActionModalData } from "@/lib/game-types";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "../ui/badge";
+
+export function GameUI() {
+  const [gameState, setGameState] = useState<GameState>(initialGameState);
+  const [isRolling, setIsRolling] = useState(false);
+  const [actionModal, setActionModal] = useState<ActionModalData | null>(null);
+  const { toast } = useToast();
+
+  const handleRollDice = () => {
+    if (isRolling) return;
+    setIsRolling(true);
+
+    let rollCount = 0;
+    const rollInterval = setInterval(() => {
+      rollCount++;
+      setGameState((prev) => ({
+        ...prev,
+        dice: [
+          Math.floor(Math.random() * 6) + 1,
+          Math.floor(Math.random() * 6) + 1,
+        ] as [number, number],
+      }));
+      if (rollCount > 10) {
+        clearInterval(rollInterval);
+        const finalDice = [
+          Math.floor(Math.random() * 6) + 1,
+          Math.floor(Math.random() * 6) + 1,
+        ] as [number, number];
+        const totalRoll = finalDice[0] + finalDice[1];
+
+        setGameState((prev) => {
+          const currentPlayer = prev.players[prev.currentPlayerIndex];
+          const newPosition = (currentPlayer.position + totalRoll) % prev.board.length;
+          
+          const newPlayers = [...prev.players];
+          newPlayers[prev.currentPlayerIndex] = {
+            ...currentPlayer,
+            position: newPosition,
+          };
+
+          const landedSpace = prev.board[newPosition];
+          const logMessage = `${currentPlayer.name} rolled a ${totalRoll} and landed on ${landedSpace.name}.`;
+
+          // Pass GO
+          if (newPosition < currentPlayer.position) {
+              newPlayers[prev.currentPlayerIndex].cash += 200;
+              toast({ title: "Passed GO!", description: `${currentPlayer.name} collected $200.` });
+          }
+
+          // Check space action
+          setTimeout(() => {
+            handleSpaceAction(landedSpace, newPlayers[prev.currentPlayerIndex]);
+          }, 500);
+
+          return {
+            ...prev,
+            dice: finalDice,
+            players: newPlayers,
+            gameLog: [logMessage, ...prev.gameLog].slice(0, 50),
+          };
+        });
+
+        setIsRolling(false);
+      }
+    }, 100);
+  };
+
+  const handleSpaceAction = (space: BoardSpace, player: typeof gameState.players[0]) => {
+     if (space.type === "property" || space.type === "isp" || space.type === "cloud-service") {
+        const owner = gameState.players.find(p => p.properties.includes(space.id));
+        if (owner && owner.id !== player.id) {
+            // Pay rent
+            const rent = space.rent[0];
+            setGameState(prev => {
+                const newPlayers = prev.players.map(p => {
+                    if (p.id === player.id) return {...p, cash: p.cash - rent};
+                    if (p.id === owner.id) return {...p, cash: p.cash + rent};
+                    return p;
+                });
+                return {...prev, players: newPlayers};
+            });
+            toast({ title: "Rent Paid", description: `${player.name} paid $${rent} to ${owner.name}.`, variant: "destructive" });
+        } else if (!owner) {
+            // Option to buy
+            setActionModal({ type: 'property', space });
+        }
+     } else if (space.type === 'community-chest' || space.type === 'chance') {
+        const card = space.type === 'community-chest' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
+        setActionModal({ type: 'event', card, cardType: space.type });
+        // simplified logic, just show card
+     } else if (space.type.includes('tax')){
+        const taxAmount = (space as any).amount;
+        setGameState(prev => {
+            const newPlayers = prev.players.map(p => {
+                if(p.id === player.id) return {...p, cash: p.cash - taxAmount };
+                return p;
+            });
+            return {...prev, players: newPlayers};
+        });
+        toast({ title: "Tax Paid", description: `${player.name} paid $${taxAmount} in taxes.`, variant: "destructive" });
+     }
+  }
+
+  const handleBuyProperty = () => {
+    if (actionModal?.type !== 'property') return;
+    
+    const property = actionModal.space as PropertySpace;
+
+    setGameState(prev => {
+        const currentPlayer = prev.players[prev.currentPlayerIndex];
+        if (currentPlayer.cash < property.price) {
+            toast({ title: "Not enough cash!", description: "You don't have enough cash to buy this property.", variant: "destructive" });
+            return prev;
+        }
+
+        const newPlayers = [...prev.players];
+        newPlayers[prev.currentPlayerIndex] = {
+            ...currentPlayer,
+            cash: currentPlayer.cash - property.price,
+            properties: [...currentPlayer.properties, property.id]
+        };
+
+        toast({ title: "Property Purchased!", description: `${currentPlayer.name} bought ${property.name} for $${property.price}.` });
+        
+        return { ...prev, players: newPlayers };
+    });
+    setActionModal(null);
+  };
+
+
+  const handleEndTurn = () => {
+    setGameState((prev) => ({
+      ...prev,
+      currentPlayerIndex: (prev.currentPlayerIndex + 1) % prev.players.length,
+      gameLog: [`${prev.players[prev.currentPlayerIndex].name}'s turn ended.`, ...prev.gameLog].slice(0, 50),
+    }));
+  };
+
+  const renderModalContent = () => {
+    if (!actionModal) return null;
+
+    if (actionModal.type === 'property') {
+        const { space } = actionModal;
+        return (
+            <>
+                <DialogHeader>
+                    <DialogTitle>{space.name}</DialogTitle>
+                    <DialogDescription>
+                        <Badge style={{backgroundColor: `var(--color-${space.group})`}} className="text-white my-2">{space.group}</Badge>
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="text-lg font-bold text-center p-4">
+                    Price: ${space.price.toLocaleString()}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={() => setActionModal(null)}>Pass</Button>
+                    <Button onClick={handleBuyProperty}>Buy</Button>
+                </DialogFooter>
+            </>
+        )
+    }
+
+    if (actionModal.type === 'event') {
+        const { card, cardType } = actionModal;
+        return (
+             <>
+                <DialogHeader>
+                    <DialogTitle className="capitalize">{cardType.replace('-', ' ')}</DialogTitle>
+                </DialogHeader>
+                <Card className="my-4">
+                    <CardContent className="p-6 text-center">
+                        <p className="text-lg">{card.description}</p>
+                    </CardContent>
+                </Card>
+                <DialogFooter>
+                    <Button onClick={() => setActionModal(null)}>OK</Button>
+                </DialogFooter>
+            </>
+        )
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4 h-screen">
+      <div className="lg:col-span-2 xl:col-span-3">
+        <GameBoard board={gameState.board} players={gameState.players} />
+      </div>
+      <div className="lg:col-span-1 xl:col-span-1">
+        <ActionPanel
+          gameState={gameState}
+          onRollDice={handleRollDice}
+          onEndTurn={handleEndTurn}
+          isRolling={isRolling}
+        />
+      </div>
+
+       <Dialog open={!!actionModal} onOpenChange={(isOpen) => !isOpen && setActionModal(null)}>
+        <DialogContent>
+            {renderModalContent()}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

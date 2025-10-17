@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "logo",
+      "description": "Cashe game logo",
+      "imageUrl": "https://picsum.photos/seed/cashe-logo/64/64",
+      "imageHint": "logo monogram"
+    }
+  ]
 }
