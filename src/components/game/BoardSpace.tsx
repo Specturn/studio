@@ -70,12 +70,11 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
         <div
             className={cn(
               "absolute top-0 left-0 right-0 h-1.5",
+              groupColors[space.group],
               isHorizontal && !isCorner && 'top-auto bottom-0',
               !isHorizontal && !isCorner && (index > 10 && index < 20) && 'left-auto right-0 h-full w-1.5',
-              !isHorizontal && !isCorner && (index > 30 && index < 40) && 'right-auto left-0 h-full w-1.5',
-               owner && "opacity-50",
+              !isHorizontal && !isCorner && (index > 30 && index < 40) && 'right-auto left-0 h-full w-1.5'
             )}
-            style={{backgroundColor: owner ? owner.color : groupColors[space.group]}}
           />
       )}
        <div className={cn("relative flex flex-col items-center justify-center gap-1.5 h-full w-full", isCorner ? "p-2" : "p-1")}>
