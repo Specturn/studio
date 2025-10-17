@@ -71,14 +71,15 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
             className={cn(
               "absolute h-2 w-full",
               groupColors[(space as PropertySpace).group],
-              isTopRow && 'left-0 right-0 bottom-0',
-              isBottomRow && 'left-0 right-0 top-0',
+              (isTopRow || isRightCol || isLeftCol) && 'left-0 right-0 bottom-0',
+              (isBottomRow) && 'left-0 right-0 top-0',
               isLeftCol && 'right-0 top-0 bottom-0 w-2 h-full',
               isRightCol && 'left-0 top-0 bottom-0 w-2 h-full',
             )}
           />
       )}
        <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
+            <BoardSpaceIcon space={space} className={cn("w-6 h-6", isCorner && "w-10 h-10")} />
             <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
         </div>
          {owner && (
