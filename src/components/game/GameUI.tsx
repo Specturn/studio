@@ -388,13 +388,13 @@ export function GameUI() {
   const currentPlayer = gameState.players[gameState.currentPlayerIndex];
 
   return (
-    <div className="h-screen w-screen flex flex-col p-4 gap-4 relative">
+    <div className="h-screen w-screen flex flex-col p-4 gap-4">
       <PlayerHud 
         gameState={gameState}
         onSetCurrentPlayer={handleSetCurrentPlayer}
        />
       
-      <div className="flex-grow flex items-stretch min-h-0 gap-4">
+      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-stretch min-h-0 gap-4">
         <PlayerHand gameState={gameState} />
 
         <div className="flex-grow flex items-center justify-center">

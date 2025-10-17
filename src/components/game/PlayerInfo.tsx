@@ -48,24 +48,24 @@ export function PlayerInfo({ player, isCurrentPlayer, isLeader, getNetWorth }: P
           : undefined,
       }}
     >
-      <CardContent className="p-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <CardContent className="p-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
             <Avatar
-              className="h-10 w-10 border-2"
+              className="h-8 w-8 border-2"
               style={{ borderColor: player.color }}
             >
               <AvatarFallback
                 style={{ backgroundColor: player.color }}
-                className="text-primary-foreground"
+                className="text-primary-foreground text-xs"
               >
                 {player.name.charAt(0)}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-              <p className="font-medium flex items-center gap-2">
+              <p className="font-medium text-sm flex items-center gap-1">
                 {player.name}
-                {isLeader && <Crown className="w-4 h-4 text-yellow-500" />}
+                {isLeader && <Crown className="w-3 h-3 text-yellow-500" />}
               </p>
               <TooltipProvider>
                 <Tooltip>
@@ -95,15 +95,15 @@ export function PlayerInfo({ player, isCurrentPlayer, isLeader, getNetWorth }: P
             </div>
           </div>
           <div className="text-right">
-            <div className="font-bold text-lg">
+            <div className="font-bold text-base">
               Ⓢ{player.cash.toLocaleString()}
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Net: Ⓢ{netWorth.toLocaleString()}
             </p>
           </div>
         </div>
-        <div className="mt-2 flex items-center justify-end gap-3 text-xs text-muted-foreground">
+        <div className="mt-1 flex items-center justify-end gap-3 text-xs text-muted-foreground">
             <div className="flex items-center gap-1">
                 <Landmark className="w-3 h-3" />
                 <span>{player.properties.length}</span>
@@ -123,25 +123,23 @@ export function PlayerInfoDevSwitcher({ gameState, onSetCurrentPlayer }: { gameS
      const { players, currentPlayerIndex } = gameState;
     return (
          <Card className="w-full bg-yellow-500/10 border-yellow-500/50">
-            <CardHeader className="p-2">
+            <CardContent className="p-2">
+             <div className="space-y-1">
                 <div className="flex items-center gap-2 text-yellow-500">
                     <Settings className="h-4 w-4" />
-                    <h4 className="font-semibold text-sm">Developer Tools</h4>
+                    <h4 className="font-semibold text-xs">Developer Tools</h4>
                 </div>
-            </CardHeader>
-            <CardContent className="p-2 pt-0">
-             <div className="space-y-2">
-                <Label htmlFor="player-switcher" className="text-xs">Switch Player View</Label>
+                <Label htmlFor="player-switcher" className="text-xs sr-only">Switch Player View</Label>
                 <Select
                     value={String(currentPlayerIndex)}
                     onValueChange={(val) => onSetCurrentPlayer(Number(val))}
                 >
-                    <SelectTrigger id="player-switcher" className="w-full h-8">
+                    <SelectTrigger id="player-switcher" className="w-full h-7 text-xs">
                         <SelectValue placeholder="Select player" />
                     </SelectTrigger>
                     <SelectContent>
                         {players.map((player, index) => (
-                        <SelectItem key={player.id} value={String(index)}>
+                        <SelectItem key={player.id} value={String(index)} className="text-xs">
                             <div className="flex items-center gap-2">
                                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: player.color }} />
                                 {player.name}
@@ -155,5 +153,3 @@ export function PlayerInfoDevSwitcher({ gameState, onSetCurrentPlayer }: { gameS
         </Card>
     )
 }
-
-    
