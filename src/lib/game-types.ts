@@ -1,3 +1,22 @@
+
+export type PlayerToken = {
+  id:
+    | "architect"
+    | "evangelist"
+    | "vc"
+    | "visionary"
+    | "ghost"
+    | "networker"
+    | "influencer"
+    | "analyst"
+    | "fabricator"
+    | "fixer";
+  name: string;
+  description: string;
+  pro: string;
+  con: string;
+};
+
 export type Player = {
   id: string;
   name: string;
@@ -5,6 +24,17 @@ export type Player = {
   properties: string[]; // array of property ids
   position: number;
   color: string;
+  token: PlayerToken["id"];
+  // Visionary
+  visionaryColorGroup?: string;
+  // Ghost
+  ghostAbilityUsed?: boolean;
+  // Analyst
+  analystAbilityUsed?: boolean;
+  // Beta Testing
+  inBetaTesting: boolean;
+  jailTurnCounter: number;
+  getOutOfBetaCards: number;
 };
 
 export type PropertySpace = {

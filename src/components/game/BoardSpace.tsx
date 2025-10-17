@@ -110,11 +110,13 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
                         </div>
                     </div>
                     
-                    <div className="text-lg font-bold text-center p-2 rounded-lg bg-muted">
-                        Price: Ⓢ{propSpace.price.toLocaleString()}
-                    </div>
+                    {propSpace.price && (
+                      <div className="text-lg font-bold text-center p-2 rounded-lg bg-muted">
+                          Price: Ⓢ{propSpace.price.toLocaleString()}
+                      </div>
+                    )}
 
-                    {propSpace.rent && (
+                    {propSpace.rent && propSpace.rent.length > 0 && (
                         <div className="text-center">
                             Base Rent: <span className="font-bold">Ⓢ{propSpace.rent[0].toLocaleString()}</span>
                         </div>
