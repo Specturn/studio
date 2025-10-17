@@ -30,16 +30,16 @@ const getGridPosition = (index: number) => {
 
 
 const groupColors: { [key: string]: string } = {
-  "deep-tech": "bg-red-500",
-  saas: "bg-sky-400",
-  "e-commerce": "bg-yellow-500",
-  "social-media": "bg-blue-500",
-  "dev-tools": "bg-green-500",
-  "fin-tech": "bg-purple-500",
-  "data-infra": "bg-orange-500",
-  gaming: "bg-pink-500",
+  "brown": "bg-amber-800",
+  "light-blue": "bg-sky-400",
+  "pink": "bg-pink-500",
+  "orange": "bg-orange-500",
+  "red": "bg-red-500",
+  "yellow": "bg-yellow-400",
+  "green": "bg-green-500",
+  "dark-blue": "bg-blue-700",
   "transport-hub": "bg-gray-700",
-  utility: "bg-gray-400",
+  "utility": "bg-gray-400",
 };
 
 interface BoardSpaceProps {
@@ -72,11 +72,12 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
-              "absolute h-1.5",
+              "absolute h-2",
               groupColors[(space as PropertySpace).group],
-              (isTopRow || isBottomRow) && 'left-0 right-0 top-0',
-              isLeftCol && 'right-0 top-0 bottom-0 w-1.5',
-              isRightCol && 'left-0 top-0 bottom-0 w-1.5',
+              isTopRow && 'left-0 right-0 top-0',
+              isBottomRow && 'left-0 right-0 top-0',
+              isLeftCol && 'right-0 top-0 bottom-0 w-2',
+              isRightCol && 'left-0 top-0 bottom-0 w-2',
             )}
           />
       )}
@@ -87,7 +88,10 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
                 <p className="font-bold uppercase tracking-tight text-xs mt-1 text-center">{space.name}</p>
               </>
             ) : (
-              <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
+                <>
+                    <BoardSpaceIcon space={space} className="w-8 h-8 drop-shadow-sm" />
+                    <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
+                </>
             )}
         </div>
          {owner && (

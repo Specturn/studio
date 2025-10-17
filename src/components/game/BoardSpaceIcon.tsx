@@ -41,6 +41,21 @@ import {
   KeyRound,
   Building,
   ServerCog,
+  Home,
+  Users2,
+  Mountain,
+  Train,
+  Factory,
+  Car,
+  Unplug,
+  TowerControl,
+  Camera,
+  Component,
+  Shield,
+  ServerCrash,
+  BrainCircuit,
+  Building2,
+  Globe2,
 } from "lucide-react";
 
 type BoardSpaceIconProps = {
@@ -71,82 +86,78 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
     case "utility":
       // Use specific icons for each property name
       switch (space.name) {
-        // Deep Tech
+        // Brown
         case "The Garage Startup":
-          return <Lightbulb {...props} />;
-        case "Gene Editing Lab":
-          return <Dna {...props} />;
+          return <Home {...props} />;
+        case "Shared Workspace":
+          return <Users2 {...props} />;
 
-        // SaaS
+        // Light Blue
         case "Mobile App Launch":
           return <Smartphone {...props} />;
+        case "Social Media Site":
+          return <Users {...props} />;
+        case "E-Commerce Store":
+            return <Store {...props} />;
+
+        // Pink
         case "SaaS Platform":
           return <AppWindow {...props} />;
-        case "API Service":
-          return <Code2 {...props} />;
-
-        // E-commerce
-        case "Dropshipping Store":
-          return <Store {...props} />;
-        case "Subscription Box":
-          return <Package {...props} />;
-        case "Online Marketplace":
-          return <Globe {...props} />;
-        
-        // Social Media
-        case "Influencer Platform":
-          return <Rss {...props} />;
-        case "Messaging App":
-          return <MessageSquare {...props} />;
-        case "Social Media Giant":
-          return <Users {...props} />;
-
-        // Dev Tools
-        case "CI/CD Pipeline":
-          return <Container {...props} />;
-        case "Code Repository":
-          return <GitBranch {...props} />;
-        case "IDE Extension":
-          return <PenTool {...props} />;
-        
-        // Fin-tech
-        case "Payment Gateway":
+        case "Fintech Solution":
           return <Wallet {...props} />;
-        case "Robo-Advisor":
+        case "AI Chatbot":
           return <Bot {...props} />;
-        case "Crypto Exchange":
-          return <Bitcoin {...props} />;
 
-        // Data Infra
-        case "Data Warehouse":
-          return <Warehouse {...props} />;
-        case "ETL Service":
-          return <Waypoints {...props} />;
-        case "Data Lake":
-          return <DatabaseZap {...props} />;
-        
-        // Gaming
-        case "Game Engine":
-          return <Puzzle {...props} />;
+        // Orange
         case "VR Experience":
           return <Headset {...props} />;
-
-        // Unicorn Row
+        case "Drone Delivery Service":
+          return <TowerControl {...props} />;
+        case "Gaming Studio":
+          return <Gamepad2 {...props} />;
+        
+        // Red
         case "Cybersecurity Firm":
-            return <KeyRound {...props} />;
+            return <Shield {...props} />;
+        case "Cloud Server Farm":
+            return <ServerCog {...props} />;
+        case "Data Analytics Hub":
+            return <DatabaseZap {...props} />;
+
+        // Yellow
+        case "Gene Editing Lab":
+          return <Dna {...props} />;
+        case "Robotics Factory":
+          return <Factory {...props} />;
+        case "Self-Driving Car Co.":
+          return <Car {...props} />;
+        
+        // Green
+        case "Social Media Giant":
+            return <Users {...props} />;
+        case "Streaming Service Behemoth":
+            return <Camera {...props} />;
+        case "Search Engine Titan":
+            return <Globe2 {...props} />;
+        
+        // Dark Blue
         case "Unicorn HQ":
             return <Building {...props} />;
-        
-        // Transport Hub
+        case "Global Tech Conglomerate":
+            return <BrainCircuit {...props} />;
+
+        // Transport Hubs
         case "Silicon Valley":
+        case "Shenzhen":
+        case "Bangalore":
+        case "Tel Aviv":
+          return <Mountain {...props} />;
+        
+        // Utilities
         case "Fiber Optic Network":
           return <Network {...props} />;
-        
-        // Utility
-        case "Cloud Storage":
-          return <Database {...props} />;
-        case "Cloud Compute":
-          return <ServerCog {...props} />;
+        case "5G Data Grid":
+          return <Unplug {...props} />;
 
         default:
           return <DollarSign {...props} />;
