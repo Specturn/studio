@@ -4,9 +4,6 @@
 import type { GameState, Player, PropertySpace } from "@/lib/game-types";
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Crown, Settings, ShieldCheck, Landmark } from "lucide-react";
@@ -26,6 +23,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 type PlayerInfoProps = {
   player: Player;
@@ -40,81 +38,44 @@ export function PlayerInfo({ player, isCurrentPlayer, isLeader, getNetWorth }: P
 
   return (
     <Card
-      className="w-full transition-all duration-300"
+      className={cn("w-full transition-all duration-300 p-2", isCurrentPlayer && "bg-primary/10")}
       style={{
         borderColor: isCurrentPlayer ? player.color : undefined,
-        boxShadow: isCurrentPlayer
-          ? `0 0 12px 0px ${player.color}`
-          : undefined,
       }}
     >
-      <CardContent className="p-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Avatar
-              className="h-8 w-8 border-2"
-              style={{ borderColor: player.color }}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Avatar
+            className="h-6 w-6 border-2"
+            style={{ borderColor: player.color }}
+          >
+            <AvatarFallback
+              style={{ backgroundColor: player.color }}
+              className="text-primary-foreground text-[10px]"
             >
-              <AvatarFallback
-                style={{ backgroundColor: player.color }}
-                className="text-primary-foreground text-xs"
-              >
-                {player.name.charAt(0)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col">
-              <p className="font-medium text-sm flex items-center gap-1">
-                {player.name}
-                {isLeader && <Crown className="w-3 h-3 text-yellow-500" />}
-              </p>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1 cursor-pointer">
-                      <ShieldCheck className="w-3 h-3" />
-                      {token?.name}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-xs z-50">
-                    <p className="font-bold">{token?.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {token?.description}
-                    </p>
-                    <Separator className="my-2" />
-                    <p className="text-sm">
-                      <span className="font-semibold text-green-500">Pro:</span>{" "}
-                      {token?.pro}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-semibold text-red-500">Con:</span>{" "}
-                      {token?.con}
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="font-bold text-base">
+              {player.name.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+           <p className="font-medium text-xs flex items-center gap-1 truncate">
+              {player.name}
+              {isLeader && <Crown className="w-3 h-3 text-yellow-500 flex-shrink-0" />}
+            </p>
+        </div>
+        <div className="text-right flex items-center gap-2">
+            <div className="font-bold text-xs">
               Ⓢ{player.cash.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
-              Net: Ⓢ{netWorth.toLocaleString()}
-            </p>
-          </div>
-        </div>
-        <div className="mt-1 flex items-center justify-end gap-3 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1">
+             {player.getOutOfBetaCards > 0 && (
+                <div className="flex items-center gap-1 font-bold text-blue-400 text-xs">
+                    <span>Card x{player.getOutOfBetaCards}</span>
+                </div>
+             )}
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Landmark className="w-3 h-3" />
                 <span>{player.properties.length}</span>
             </div>
-             {player.getOutOfBetaCards > 0 && (
-                <div className="flex items-center gap-1 font-bold text-blue-400">
-                    <span>Beta Card x{player.getOutOfBetaCards}</span>
-                </div>
-             )}
         </div>
-      </CardContent>
+      </div>
     </Card>
   );
 }
@@ -122,34 +83,26 @@ export function PlayerInfo({ player, isCurrentPlayer, isLeader, getNetWorth }: P
 export function PlayerInfoDevSwitcher({ gameState, onSetCurrentPlayer }: { gameState: GameState, onSetCurrentPlayer: (index: number) => void}) {
      const { players, currentPlayerIndex } = gameState;
     return (
-         <Card className="w-full bg-yellow-500/10 border-yellow-500/50">
-            <CardContent className="p-2">
-             <div className="space-y-1">
-                <div className="flex items-center gap-2 text-yellow-500">
-                    <Settings className="h-4 w-4" />
-                    <h4 className="font-semibold text-xs">Developer Tools</h4>
-                </div>
-                <Label htmlFor="player-switcher" className="text-xs sr-only">Switch Player View</Label>
-                <Select
-                    value={String(currentPlayerIndex)}
-                    onValueChange={(val) => onSetCurrentPlayer(Number(val))}
-                >
-                    <SelectTrigger id="player-switcher" className="w-full h-7 text-xs">
-                        <SelectValue placeholder="Select player" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {players.map((player, index) => (
-                        <SelectItem key={player.id} value={String(index)} className="text-xs">
-                            <div className="flex items-center gap-2">
-                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: player.color }} />
-                                {player.name}
-                            </div>
-                        </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-            </CardContent>
-        </Card>
+        <>
+            <Label htmlFor="player-switcher" className="text-xs sr-only">Switch Player View</Label>
+            <Select
+                value={String(currentPlayerIndex)}
+                onValueChange={(val) => onSetCurrentPlayer(Number(val))}
+            >
+                <SelectTrigger id="player-switcher" className="w-full h-7 text-xs">
+                    <SelectValue placeholder="Select player" />
+                </SelectTrigger>
+                <SelectContent>
+                    {players.map((player, index) => (
+                    <SelectItem key={player.id} value={String(index)} className="text-xs">
+                        <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: player.color }} />
+                            {player.name}
+                        </div>
+                    </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+        </>
     )
 }

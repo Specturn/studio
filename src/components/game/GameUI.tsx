@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
-import { PlayerHud } from "./PlayerHud";
 import { Controls } from "./Controls";
 import { PlayerHand } from "./PlayerHand";
 
@@ -312,7 +311,7 @@ export function GameUI() {
                 </SheetHeader>
                 <div className="py-4 space-y-4">
                     <div className="text-lg font-bold text-center p-4 rounded-lg bg-muted">
-                        Price: Ⓢ{price.toLocaleString()}
+                        Price: Ⓢ{(price || 0).toLocaleString()}
                     </div>
                     <Card>
                         <CardContent className="p-4">
@@ -385,15 +384,8 @@ export function GameUI() {
     }
   }
 
-  const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-
   return (
     <div className="h-screen w-screen flex flex-col p-4 gap-4">
-      <PlayerHud 
-        gameState={gameState}
-        onSetCurrentPlayer={handleSetCurrentPlayer}
-       />
-      
       <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-stretch min-h-0 gap-4">
         <PlayerHand gameState={gameState} />
 
@@ -406,6 +398,7 @@ export function GameUI() {
           onRollDice={() => handleRollDice()}
           onEndTurn={handleEndTurn}
           isRolling={isRolling}
+          onSetCurrentPlayer={handleSetCurrentPlayer}
         />
       </div>
       

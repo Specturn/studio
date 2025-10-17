@@ -1,7 +1,7 @@
 
 "use client";
 
-import type { GameState } from "@/lib/game-types";
+import type { GameState, Player } from "@/lib/game-types";
 import { Button } from "@/components/ui/button";
 import {
   Dice1,
@@ -15,6 +15,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Separator } from "../ui/separator";
+import { PlayerInfo, PlayerInfoDevSwitcher } from "./PlayerInfo";
 
 const DiceIcon = ({ value, isRolling }: { value: number, isRolling: boolean }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -27,6 +28,7 @@ type ControlsProps = {
   onRollDice: () => void;
   onEndTurn: () => void;
   isRolling: boolean;
+  onSetCurrentPlayer: (playerIndex: number) => void;
 };
 
 export function Controls({
@@ -34,19 +36,48 @@ export function Controls({
   onRollDice,
   onEndTurn,
   isRolling,
+  onSetCurrentPlayer,
 }: ControlsProps) {
   const { dice, gameLog, players, currentPlayerIndex } = gameState;
   const currentPlayer = players[currentPlayerIndex];
 
+  const getPlayerNetWorth = (player: Player) => {
+    const propertiesValue = player.properties.reduce((acc, propId) => {
+      const property = gameState.board.find((p) => p.id === propId) as any;
+      return acc + (property?.price || 0);
+    }, 0);
+    return player.cash + propertiesValue;
+  };
+
+  const sortedPlayers = [...players].sort(
+    (a, b) => getPlayerNetWorth(b) - getPlayerNetWorth(a)
+  );
+  
+  const leaderId = sortedPlayers.length > 0 ? sortedPlayers[0].id : null;
+
+
   return (
     <div className="w-80 flex-shrink-0 flex flex-col items-center gap-4 p-4 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl">
+      <div className="w-full space-y-2">
+        {players.map((player, index) => (
+            <PlayerInfo
+              key={player.id}
+              player={player}
+              isCurrentPlayer={index === currentPlayerIndex}
+              isLeader={player.id === leaderId}
+              getNetWorth={getPlayerNetWorth}
+            />
+          ))}
+      </div>
+
+      <Separator />
+
       <h3 className="font-semibold text-lg">
         Turn:{" "}
         <span style={{ color: currentPlayer.color }} className="font-bold">
           {currentPlayer.name}
         </span>
       </h3>
-      <Separator />
       <div className="flex gap-4">
         <DiceIcon value={dice[0]} isRolling={isRolling} />
         <DiceIcon value={dice[1]} isRolling={isRolling} />
@@ -65,14 +96,16 @@ export function Controls({
           disabled={isRolling}
           variant="secondary"
           className="w-full"
-          size="lg"
         >
           End Turn
         </Button>
       </div>
+
+      <Separator />
+      
       <div className="w-full space-y-2 flex-grow min-h-0">
         <h4 className="font-semibold text-center">Game Log</h4>
-        <ScrollArea className="h-full w-full rounded-md border p-3">
+        <ScrollArea className="h-48 w-full rounded-md border p-3">
           <div className="text-sm space-y-2">
             {gameLog.map((log, i) => (
               <p key={i}>{log}</p>
@@ -86,6 +119,7 @@ export function Controls({
                 <h4 className="font-semibold text-sm">Developer Tools</h4>
             </div>
              <div className="space-y-2">
+                 <PlayerInfoDevSwitcher gameState={gameState} onSetCurrentPlayer={onSetCurrentPlayer} />
                  <Button size="sm" variant="outline" className="w-full" onClick={() => console.log("Trade initiated")}>Propose Trade</Button>
                  <Button size="sm" variant="outline" className="w-full" onClick={() => console.log("Manage properties")}>Manage Properties</Button>
             </div>
@@ -93,5 +127,3 @@ export function Controls({
     </div>
   );
 }
-
-    
