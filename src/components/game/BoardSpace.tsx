@@ -39,9 +39,15 @@ const groupColors: { [key: string]: string } = {
   "fin-tech": "bg-purple-500",
   "data-infra": "bg-orange-500",
   gaming: "bg-pink-500",
-  isp: "bg-gray-700",
-  "cloud-service": "bg-gray-400",
+  "transport-hub": "bg-gray-700",
+  utility: "bg-gray-400",
 };
+
+interface BoardSpaceProps {
+  space: BoardSpaceType;
+  index: number;
+  players: Player[];
+}
 
 export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isCorner = index % 10 === 0;
@@ -60,7 +66,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
     >
         <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
         <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
-      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && (space as PropertySpace).group && (
+      {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
               "absolute top-0 left-0 right-0 h-1.5",
@@ -72,8 +78,14 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
           />
       )}
        <div className={cn("relative flex flex-col items-center justify-center gap-1.5 h-full w-full", isCorner ? "p-2" : "p-1")}>
-            <BoardSpaceIcon space={space} className={cn("w-6 h-6 drop-shadow-sm", isCorner ? "w-10 h-10" : "")}/>
-            <p className={cn("font-bold uppercase tracking-tight text-[10px]", isCorner ? "text-sm mt-1" : "px-1")}>{space.name}</p>
+             {isCorner ? (
+              <>
+                <BoardSpaceIcon space={space} className="w-10 h-10 drop-shadow-sm" />
+                <p className="font-bold uppercase tracking-tight text-sm mt-1">{space.name}</p>
+              </>
+            ) : (
+              <p className={cn("font-bold uppercase tracking-tight text-[10px]", "px-1")}>{space.name}</p>
+            )}
         </div>
          {owner && (
             <div 
@@ -84,7 +96,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
     </div>
   );
 
-  if ((space.type === 'property' || space.type === 'isp' || space.type === 'cloud-service') && 'price' in space) {
+  if (space.type === 'property' || space.type === 'transport-hub' || space.type === 'utility') {
     const propSpace = space as PropertySpace;
     return (
       <TooltipProvider delayDuration={100}>
@@ -98,28 +110,20 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
                         <BoardSpaceIcon space={propSpace} className="w-8 h-8" />
                         <div>
                           <p className="font-bold text-lg leading-tight">{propSpace.name}</p>
-                          {propSpace.group && <Badge variant="secondary" className="mt-1">{propSpace.group}</Badge>}
+                          {owner && <p className="text-sm" style={{color: owner.color}}>Owned by: {owner.name}</p>}
+                          {!owner && <p className="text-sm text-muted-foreground">Unowned</p>}
                         </div>
                     </div>
                     
                     <div className="text-lg font-bold text-center p-2 rounded-lg bg-muted">
-                        Price: ${propSpace.price.toLocaleString()}
+                        Price: Ⓢ{propSpace.price.toLocaleString()}
                     </div>
 
                     {propSpace.rent && (
-                        <ul className="text-sm space-y-1">
-                            {propSpace.rent.map((r, i) => (
-                                <li key={i} className="flex justify-between">
-                                    <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
-                                    <span className="font-semibold">${r.toLocaleString()}</span>
-                                </li>
-                            ))}
-                        </ul>
+                        <div className="text-center">
+                            Base Rent: <span className="font-bold">Ⓢ{propSpace.rent[0].toLocaleString()}</span>
+                        </div>
                     )}
-
-                    {propSpace.houseCost && (
-                         <div className="text-center text-xs text-muted-foreground pt-2 border-t">Server cost: ${propSpace.houseCost.toLocaleString()}</div>
-                     )}
 
                     {owner && (
                       <div className="text-center text-sm pt-2 border-t" style={{color: owner.color}}>

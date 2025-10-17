@@ -10,7 +10,7 @@ export type Player = {
 export type PropertySpace = {
   id: string;
   name: string;
-  type: "property" | "isp" | "cloud-service";
+  type: "property" | "transport-hub" | "utility";
   price: number;
   rent: number[];
   houseCost?: number;
@@ -20,7 +20,7 @@ export type PropertySpace = {
 export type SpecialSpace = {
   id: string;
   name: string;
-  type: "go" | "jail" | "free-parking" | "go-to-jail" | "community-chest" | "chance" | "income-tax" | "super-tax";
+  type: "launchpad" | "beta-testing" | "the-cloud" | "security-breach" | "community-fund" | "market-shift" | "tax";
   amount?: number;
   group?: string; // for icon mapping
 };
@@ -49,6 +49,6 @@ export type ActionModalData = {
 } | {
     type: 'event';
     card: GameCard;
-    cardType: 'community-chest' | 'chance';
+    cardType: 'community-fund' | 'market-shift';
     space: BoardSpace;
 };

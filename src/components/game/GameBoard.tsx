@@ -35,7 +35,7 @@ export function GameBoard({ board, players }: GameBoardProps) {
           <h2 className="text-lg text-muted-foreground text-center">The Digital Venture Game</h2>
         </div>
 
-        {players.map((player, i) => (
+        {players.map((player) => (
           <PlayerToken key={player.id} player={player} />
         ))}
       </div>

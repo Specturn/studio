@@ -61,10 +61,10 @@ export function GameUI() {
           const landedSpace = prev.board[newPosition];
           const logMessage = `${currentPlayer.name} rolled a ${totalRoll} and landed on ${landedSpace.name}.`;
 
-          // Pass GO
+          // Pass LAUNCHPAD
           if (newPosition < currentPlayer.position) {
               newPlayers[prev.currentPlayerIndex].cash += 200;
-              toast({ title: "Passed GO!", description: `${currentPlayer.name} collected $200.` });
+              toast({ title: "Passed LAUNCHPAD!", description: `${currentPlayer.name} collected Ⓢ200.` });
           }
 
           // Check space action
@@ -86,11 +86,11 @@ export function GameUI() {
   };
 
   const handleSpaceAction = (space: BoardSpace, player: typeof gameState.players[0]) => {
-     if (space.type === "property" || space.type === "isp" || space.type === "cloud-service") {
+     if (space.type === "property" || space.type === "transport-hub" || space.type === "utility") {
         const owner = gameState.players.find(p => p.properties.includes(space.id));
         if (owner && owner.id !== player.id) {
             // Pay rent
-            const rent = space.rent[0];
+            const rent = (space as PropertySpace).rent[0]; // Simplified rent
             setGameState(prev => {
                 const newPlayers = prev.players.map(p => {
                     if (p.id === player.id) return {...p, cash: p.cash - rent};
@@ -99,16 +99,16 @@ export function GameUI() {
                 });
                 return {...prev, players: newPlayers};
             });
-            toast({ title: "Rent Paid", description: `${player.name} paid $${rent} to ${owner.name}.`, variant: "destructive" });
+            toast({ title: "Rent Paid", description: `${player.name} paid Ⓢ${rent} to ${owner.name}.`, variant: "destructive" });
         } else if (!owner) {
             // Option to buy
-            setActionModal({ type: 'property', space });
+            setActionModal({ type: 'property', space: space as PropertySpace });
         }
-     } else if (space.type === 'community-chest' || space.type === 'chance') {
-        const card = space.type === 'community-chest' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
+     } else if (space.type === 'community-fund' || space.type === 'market-shift') {
+        const card = space.type === 'community-fund' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
         setActionModal({ type: 'event', card, cardType: space.type, space });
         // simplified logic, just show card
-     } else if (space.type.includes('tax')){
+     } else if (space.type === 'tax'){
         const taxAmount = (space as any).amount;
         setGameState(prev => {
             const newPlayers = prev.players.map(p => {
@@ -117,7 +117,7 @@ export function GameUI() {
             });
             return {...prev, players: newPlayers};
         });
-        toast({ title: "Tax Paid", description: `${player.name} paid $${taxAmount} in taxes.`, variant: "destructive" });
+        toast({ title: "Tax Paid", description: `${player.name} paid Ⓢ${taxAmount} in taxes.`, variant: "destructive" });
      }
   }
 
@@ -129,7 +129,7 @@ export function GameUI() {
     setGameState(prev => {
         const currentPlayer = prev.players[prev.currentPlayerIndex];
         if (currentPlayer.cash < property.price) {
-            toast({ title: "Not enough cash!", description: "You don't have enough cash to buy this property.", variant: "destructive" });
+            toast({ title: "Not enough Specs!", description: "You don't have enough specs to buy this property.", variant: "destructive" });
             return prev;
         }
 
@@ -140,7 +140,7 @@ export function GameUI() {
             properties: [...currentPlayer.properties, property.id]
         };
 
-        toast({ title: "Property Purchased!", description: `${currentPlayer.name} bought ${property.name} for $${property.price}.` });
+        toast({ title: "Property Acquired!", description: `${currentPlayer.name} acquired ${property.name} for Ⓢ${property.price}.` });
         
         return { ...prev, players: newPlayers };
     });
@@ -183,19 +183,25 @@ export function GameUI() {
                 </SheetHeader>
                 <div className="py-4 space-y-4">
                     <div className="text-lg font-bold text-center p-4 rounded-lg bg-muted">
-                        Price: ${space.price.toLocaleString()}
+                        Price: Ⓢ{space.price.toLocaleString()}
                     </div>
                     <Card>
                         <CardContent className="p-4">
                             <h4 className="font-semibold mb-2">Rent</h4>
                             {space.rent ? (
                               <ul className="text-sm space-y-1">
-                                  {space.rent.map((r, i) => (
+                                  <li><span className="font-semibold">Base Rent: Ⓢ{space.rent[0]}</span></li>
+                                  <li><span>Full Set Rent: Ⓢ{space.rent[0] * 2}</span></li>
+                                  {space.rent.slice(1, 5).map((r, i) => (
                                       <li key={i} className="flex justify-between">
-                                          <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
-                                          <span className="font-semibold">${r.toLocaleString()}</span>
+                                          <span>With {i + 1} Server Rack(s)</span>
+                                          <span className="font-semibold">Ⓢ{r.toLocaleString()}</span>
                                       </li>
                                   ))}
+                                  <li className="flex justify-between font-bold">
+                                      <span>With Data Center</span>
+                                      <span className="font-semibold">Ⓢ{space.rent[5].toLocaleString()}</span>
+                                  </li>
                               </ul>
                             ) : (
                               <p className="text-sm text-muted-foreground">Rent is calculated based on other owned services.</p>
@@ -203,11 +209,11 @@ export function GameUI() {
                         </CardContent>
                     </Card>
                      {space.houseCost && (
-                         <div className="text-center text-sm text-muted-foreground">Server cost: ${space.houseCost.toLocaleString()}</div>
+                         <div className="text-center text-sm text-muted-foreground">Server Rack Cost: Ⓢ{space.houseCost.toLocaleString()}</div>
                      )}
                 </div>
                 <SheetFooter>
-                    <Button variant="outline" onClick={() => setActionModal(null)}>Pass</Button>
+                    <Button variant="outline" onClick={() => setActionModal(null)}>Auction</Button>
                     <Button onClick={handleBuyProperty} disabled={!!owner}>Buy</Button>
                 </SheetFooter>
             </>

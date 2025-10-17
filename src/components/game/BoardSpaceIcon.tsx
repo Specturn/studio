@@ -11,9 +11,7 @@ import {
   Cloud,
   Briefcase,
   Smartphone,
-  ShoppingCart,
   Users,
-  Terminal,
   CircleDollarSign,
   Database,
   Gamepad2,
@@ -37,9 +35,12 @@ import {
   Waypoints,
   DatabaseZap,
   Puzzle,
-  Joystick,
   Headset,
   CloudCog,
+  Dna,
+  KeyRound,
+  Building,
+  ServerCog,
 } from "lucide-react";
 
 type BoardSpaceIconProps = {
@@ -51,34 +52,33 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
   const props = { className };
 
   switch (space.type) {
-    case "go":
+    case "launchpad":
       return <Rocket {...props} />;
-    case "community-chest":
+    case "community-fund":
       return <Gift {...props} />;
-    case "chance":
+    case "market-shift":
       return <HelpCircle {...props} />;
-    case "income-tax":
-    case "super-tax":
+    case "tax":
       return <FileText {...props} />;
-    case "jail":
+    case "beta-testing":
       return <Server {...props} />;
-    case "free-parking":
+    case "the-cloud":
       return <ParkingCircle {...props} />;
-    case "go-to-jail":
+    case "security-breach":
       return <ShieldX {...props} />;
     case "property":
-    case "isp":
-    case "cloud-service":
+    case "transport-hub":
+    case "utility":
       // Use specific icons for each property name
       switch (space.name) {
         // Deep Tech
-        case "Seed Stage Startup":
+        case "The Garage Startup":
           return <Lightbulb {...props} />;
-        case "Angel Investment":
-          return <Handshake {...props} />;
+        case "Gene Editing Lab":
+          return <Dna {...props} />;
 
         // SaaS
-        case "Mobile App":
+        case "Mobile App Launch":
           return <Smartphone {...props} />;
         case "SaaS Platform":
           return <AppWindow {...props} />;
@@ -98,7 +98,7 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
           return <Rss {...props} />;
         case "Messaging App":
           return <MessageSquare {...props} />;
-        case "Social Network":
+        case "Social Media Giant":
           return <Users {...props} />;
 
         // Dev Tools
@@ -128,21 +128,25 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
         // Gaming
         case "Game Engine":
           return <Puzzle {...props} />;
-        case "VR Headset":
+        case "VR Experience":
           return <Headset {...props} />;
 
-        // ISP
-        case "Tier 1 ISP":
-        case "Fiber Network":
-        case "5G Provider":
-        case "Satellite Internet":
+        // Unicorn Row
+        case "Cybersecurity Firm":
+            return <KeyRound {...props} />;
+        case "Unicorn HQ":
+            return <Building {...props} />;
+        
+        // Transport Hub
+        case "Silicon Valley":
+        case "Fiber Optic Network":
           return <Network {...props} />;
         
-        // Cloud Service
+        // Utility
         case "Cloud Storage":
           return <Database {...props} />;
         case "Cloud Compute":
-          return <CloudCog {...props} />;
+          return <ServerCog {...props} />;
 
         default:
           return <DollarSign {...props} />;

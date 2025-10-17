@@ -64,10 +64,10 @@ export function PlayerInfo({ gameState, onSetCurrentPlayer }: PlayerInfoProps) {
                       {player.name}
                       {index === 0 && <Crown className="w-4 h-4 text-yellow-500" />}
                     </p>
-                    <p className="text-sm text-muted-foreground">Net Worth: ${netWorth.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">Net Worth: Ⓢ{netWorth.toLocaleString()}</p>
                   </div>
                 </div>
-                <div className="font-bold text-lg">${player.cash.toLocaleString()}</div>
+                <div className="font-bold text-lg">Ⓢ{player.cash.toLocaleString()}</div>
               </div>
             );
           })}
