@@ -3,7 +3,7 @@
 import type { Player, GameState, PropertySpace } from "@/lib/game-types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dice1,
   Dice2,
@@ -11,12 +11,13 @@ import {
   Dice4,
   Dice5,
   Dice6,
-  User,
   Crown,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { PlayerPropertyCard } from "./PlayerPropertyCard";
 
 const DiceIcon = ({ value }: { value: number }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -68,30 +69,49 @@ export function ActionPanel({
 
         <div className="space-y-4">
           <h4 className="font-semibold">Players</h4>
-          <ul className="space-y-3">
+           <Accordion type="multiple" className="w-full">
             {sortedPlayers.map((player, index) => {
               const netWorth = getPlayerNetWorth(player);
+              const ownedProperties = gameState.board.filter(
+                (space) => space.type === 'property' && player.properties.includes(space.id)
+              ) as PropertySpace[];
+
               return (
-                <li key={player.id} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10 border-2" style={{borderColor: player.color}}>
-                       <AvatarFallback style={{backgroundColor: player.color}} className="text-primary-foreground">
-                         {player.name.charAt(0)}
-                       </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-medium flex items-center gap-2">
-                        {player.name}
-                        {index === 0 && <Crown className="w-4 h-4 text-yellow-500" />}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Net Worth: ${netWorth.toLocaleString()}</p>
+                <AccordionItem value={player.id} key={player.id}>
+                  <AccordionTrigger className="py-2 hover:no-underline">
+                    <div className="flex items-center justify-between w-full">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10 border-2" style={{borderColor: player.color}}>
+                          <AvatarFallback style={{backgroundColor: player.color}} className="text-primary-foreground">
+                            {player.name.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="font-medium flex items-center gap-2">
+                            {player.name}
+                            {index === 0 && <Crown className="w-4 h-4 text-yellow-500" />}
+                          </p>
+                          <p className="text-sm text-muted-foreground">Net Worth: ${netWorth.toLocaleString()}</p>
+                        </div>
+                      </div>
+                      <Badge variant="secondary" className="text-base mr-2">${player.cash.toLocaleString()}</Badge>
                     </div>
-                  </div>
-                  <Badge variant="secondary" className="text-base">${player.cash.toLocaleString()}</Badge>
-                </li>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    {ownedProperties.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-2 p-2">
+                        {ownedProperties.map(prop => (
+                          <PlayerPropertyCard key={prop.id} space={prop} />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground px-4 py-2">No properties yet.</p>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
               );
             })}
-          </ul>
+          </Accordion>
         </div>
         <Separator />
         <div className="flex flex-col items-center gap-4 flex-grow justify-center">
