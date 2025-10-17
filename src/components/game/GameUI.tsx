@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { GameBoard } from "./GameBoard";
-import { ActionPanel } from "./ActionPanel";
 import { initialGameState } from "@/lib/game-data";
 import type { GameState, PropertySpace, BoardSpace, ActionModalData } from "@/lib/game-types";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
+import { PlayerInfo } from "./PlayerInfo";
+import { Controls } from "./Controls";
 
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
@@ -177,7 +178,7 @@ export function GameUI() {
                     </div>
                     <SheetTitle>{space.name}</SheetTitle>
                     <SheetDescription>
-                        <Badge className="my-2">{space.group}</Badge>
+                        {space.group && <Badge className="my-2">{space.group}</Badge>}
                     </SheetDescription>
                 </SheetHeader>
                 <div className="py-4 space-y-4">
@@ -187,14 +188,18 @@ export function GameUI() {
                     <Card>
                         <CardContent className="p-4">
                             <h4 className="font-semibold mb-2">Rent</h4>
-                            <ul className="text-sm space-y-1">
-                                {space.rent && space.rent.map((r, i) => (
-                                    <li key={i} className="flex justify-between">
-                                        <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
-                                        <span className="font-semibold">${r.toLocaleString()}</span>
-                                    </li>
-                                ))}
-                            </ul>
+                            {space.rent ? (
+                              <ul className="text-sm space-y-1">
+                                  {space.rent.map((r, i) => (
+                                      <li key={i} className="flex justify-between">
+                                          <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
+                                          <span className="font-semibold">${r.toLocaleString()}</span>
+                                      </li>
+                                  ))}
+                              </ul>
+                            ) : (
+                              <p className="text-sm text-muted-foreground">Rent is calculated based on other owned services.</p>
+                            )}
                         </CardContent>
                     </Card>
                      {space.houseCost && (
@@ -236,19 +241,19 @@ export function GameUI() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4 h-screen">
-      <div className="lg:col-span-2 xl:col-span-3">
+    <div className="flex h-screen w-screen items-center justify-center">
+      <PlayerInfo gameState={gameState} onSetCurrentPlayer={handleSetCurrentPlayer} />
+      
+      <div className="w-2/3">
         <GameBoard board={gameState.board} players={gameState.players} />
       </div>
-      <div className="lg:col-span-1 xl:col-span-1">
-        <ActionPanel
-          gameState={gameState}
-          onRollDice={handleRollDice}
-          onEndTurn={handleEndTurn}
-          onSetCurrentPlayer={handleSetCurrentPlayer}
-          isRolling={isRolling}
-        />
-      </div>
+
+      <Controls 
+        gameState={gameState}
+        onRollDice={handleRollDice}
+        onEndTurn={handleEndTurn}
+        isRolling={isRolling}
+      />
 
        <Sheet open={!!actionModal} onOpenChange={(isOpen) => !isOpen && setActionModal(null)}>
         <SheetContent>

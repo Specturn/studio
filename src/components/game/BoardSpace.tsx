@@ -12,12 +12,6 @@ import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 
-type BoardSpaceProps = {
-  space: BoardSpaceType;
-  index: number;
-  players: Player[];
-};
-
 const getGridPosition = (index: number) => {
     // Custom grid positions for a 13x13 grid
     // Bottom row (left to right)
@@ -66,11 +60,11 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
     >
         <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
         <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
-      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && space.group && (
+      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && (space as PropertySpace).group && (
         <div
             className={cn(
               "absolute top-0 left-0 right-0 h-1.5",
-              groupColors[space.group],
+              groupColors[(space as PropertySpace).group],
               isHorizontal && !isCorner && 'top-auto bottom-0',
               !isHorizontal && !isCorner && (index > 10 && index < 20) && 'left-auto right-0 h-full w-1.5',
               !isHorizontal && !isCorner && (index > 30 && index < 40) && 'right-auto left-0 h-full w-1.5'
