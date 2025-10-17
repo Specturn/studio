@@ -58,9 +58,9 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       style={style}
       className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
-        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))]"></div>
-        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))]"></div>
-      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && (
+        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
+        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
+      {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && space.group && (
         <div
             className={cn(
               "absolute top-0 left-0 right-0 h-1.5",
