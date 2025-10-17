@@ -17,24 +17,20 @@ type BoardSpaceProps = {
 };
 
 const getGridPosition = (index: number) => {
-  if (index >= 0 && index <= 10) {
-    // Bottom row (10 to 0)
-    return { gridColumn: 11 - index, gridRow: 11 };
-  }
-  if (index > 10 && index <= 20) {
-    // Left col (20 to 11)
-    return { gridColumn: 1, gridRow: 11 - (index - 10) };
-  }
-  if (index > 20 && index <= 30) {
-    // Top row (21 to 30)
-    return { gridColumn: index - 20 + 1, gridRow: 1 };
-  }
-  if (index > 30 && index < 40) {
-    // Right col (31 to 39)
-    return { gridColumn: 11, gridRow: index - 30 + 1 };
-  }
+  const cornerSize = 2;
+  const numSideSpaces = 9;
+
+  if (index === 0) return { gridColumn: `span ${cornerSize}`, gridRow: `span ${cornerSize}`, gridColumnStart: 12, gridRowStart: 12 };
+  if (index > 0 && index < 10) return { gridColumn: 12 - (index - 0), gridRow: `span ${cornerSize}`, gridRowStart: 12 };
+  if (index === 10) return { gridColumn: `span ${cornerSize}`, gridRow: `span ${cornerSize}`, gridColumnStart: 1, gridRowStart: 12 };
+  if (index > 10 && index < 20) return { gridColumn: `span ${cornerSize}`, gridRow: 12 - (index - 10), gridColumnStart: 1 };
+  if (index === 20) return { gridColumn: `span ${cornerSize}`, gridRow: `span ${cornerSize}`, gridColumnStart: 1, gridRowStart: 1 };
+  if (index > 20 && index < 30) return { gridColumn: index - 20 + 2, gridRow: `span ${cornerSize}`, gridRowStart: 1 };
+  if (index === 30) return { gridColumn: `span ${cornerSize}`, gridRow: `span ${cornerSize}`, gridColumnStart: 12, gridRowStart: 1 };
+  if (index > 30 && index < 40) return { gridColumn: `span ${cornerSize}`, gridRow: index - 30 + 2, gridColumnStart: 12 };
   return {};
 };
+
 
 const groupColors: { [key: string]: string } = {
   "deep-tech": "bg-red-500",
@@ -54,9 +50,9 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isCorner = index % 10 === 0;
   const isHorizontal = (index > 20 && index < 30) || (index > 0 && index < 10);
 
-  const baseClasses = "flex items-center justify-center border border-foreground/10 text-center text-[8px] leading-tight relative overflow-hidden bg-card/50 backdrop-blur-sm";
+  const baseClasses = "flex items-center justify-center border border-foreground/10 text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
   const cornerClasses = "flex-col p-2";
-  const sideClasses = `p-1 ${isHorizontal ? 'flex-col' : ''}`;
+  const sideClasses = `p-1 ${isHorizontal ? 'flex-col' : 'flex-row'}`;
   
   const owner = players.find(p => space.type === 'property' && p.properties.includes(space.id));
 
@@ -70,19 +66,22 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       {(space.type === "property" || space.type === "isp" || space.type === "cloud-service") && (
         <div
             className={cn(
-              "absolute top-0 left-0 right-0 h-1.5",
+              "absolute top-0 left-0 right-0 h-2.5",
+              isHorizontal && 'top-auto bottom-0',
+              !isHorizontal && (index > 10 && index < 20) && 'left-auto right-0 h-full w-2.5',
+              !isHorizontal && (index > 30 && index < 40) && 'right-auto left-0 h-full w-2.5',
               groupColors[space.group]
             )}
           />
       )}
-       <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
-            <BoardSpaceIcon space={space} className={cn("w-5 h-5 drop-shadow-sm", isCorner ? "w-8 h-8" : "")}/>
-            <p className={cn("font-bold uppercase tracking-tight", isCorner ? "text-xs mt-1" : "text-[9px] leading-tight px-1")}>{space.name}</p>
+       <div className={cn("relative flex flex-col items-center justify-center gap-1.5 h-full w-full", isCorner ? "p-2" : "p-1")}>
+            <BoardSpaceIcon space={space} className={cn("w-6 h-6 drop-shadow-sm", isCorner ? "w-10 h-10" : "")}/>
+            <p className={cn("font-bold uppercase tracking-tight text-xs", isCorner ? "text-sm mt-1" : "px-1")}>{space.name}</p>
         </div>
     </div>
   );
 
-  if (space.type === 'property' || space.type === 'isp' || space.type === 'cloud-service') {
+  if ((space.type === 'property' || space.type === 'isp' || space.type === 'cloud-service') && space.price) {
     return (
       <TooltipProvider>
         <Tooltip>

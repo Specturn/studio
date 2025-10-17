@@ -12,9 +12,9 @@ type GameBoardProps = {
 
 export function GameBoard({ board, players }: GameBoardProps) {
   return (
-    <div className="aspect-square w-full max-w-[100vh] mx-auto p-2">
+    <div className="aspect-square w-full max-w-[100vh] mx-auto p-4">
       <div className={cn(
-        "grid grid-cols-11 grid-rows-11 h-full w-full relative rounded-lg border-4 border-primary/20",
+        "grid grid-cols-13 grid-rows-13 h-full w-full relative rounded-lg border-4 border-primary/20",
         "bg-gradient-to-br from-card via-background to-card shadow-2xl"
       )}>
         {board.map((space, index) => (
@@ -23,7 +23,7 @@ export function GameBoard({ board, players }: GameBoardProps) {
 
         <div
           className={cn(
-            "col-start-2 col-span-9 row-start-2 row-span-9 flex flex-col items-center justify-center gap-4 p-4",
+            "col-start-3 col-span-9 row-start-3 row-span-9 flex flex-col items-center justify-center gap-4 p-4",
             "border border-foreground/10 bg-background/50",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
           )}
