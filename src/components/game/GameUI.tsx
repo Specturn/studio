@@ -210,6 +210,9 @@ export function GameUI() {
                       <BoardSpaceIcon space={space} className="w-10 h-10" />
                     </div>
                     <SheetTitle className="capitalize">{cardType.replace('-', ' ')}</SheetTitle>
+                    <SheetDescription className="sr-only">
+                        {card.description}
+                    </SheetDescription>
                 </SheetHeader>
                 <Card className="my-4">
                     <CardContent className="p-6 text-center">
