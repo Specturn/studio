@@ -2,60 +2,38 @@ import type { BoardSpace } from "@/lib/game-types";
 import {
   Rocket,
   Gift,
-  HelpCircle,
-  FileText,
   Server,
   ParkingCircle,
   ShieldX,
   Network,
-  Cloud,
-  Briefcase,
   Smartphone,
   Users,
-  CircleDollarSign,
-  Database,
-  Gamepad2,
-  DollarSign,
-  Lightbulb,
-  Handshake,
-  AppWindow,
-  Container,
-  Code2,
   Store,
-  Package,
-  Globe,
-  MessageSquare,
-  Rss,
-  PenTool,
-  GitBranch,
+  AppWindow,
   Wallet,
   Bot,
-  Bitcoin,
-  Warehouse,
-  Waypoints,
-  DatabaseZap,
-  Puzzle,
   Headset,
-  CloudCog,
-  Dna,
-  KeyRound,
-  Building,
+  TowerControl,
+  Gamepad2,
+  Shield,
   ServerCog,
-  Home,
-  Users2,
-  Mountain,
-  Train,
+  DatabaseZap,
+  Dna,
   Factory,
   Car,
-  Unplug,
-  TowerControl,
-  Camera,
-  Component,
-  Shield,
-  ServerCrash,
-  BrainCircuit,
-  Building2,
   Globe2,
+  Camera,
+  Building,
+  BrainCircuit,
+  Home,
+  Users2,
+  FileText,
+  Unplug,
+  Waypoints,
+  Container,
+  Code2,
+  Globe,
+  Activity,
 } from "lucide-react";
 
 type BoardSpaceIconProps = {
@@ -72,7 +50,7 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
     case "community-fund":
       return <Gift {...props} />;
     case "market-shift":
-      return <HelpCircle {...props} />;
+      return <Activity {...props} />;
     case "tax":
       return <FileText {...props} />;
     case "beta-testing":
@@ -147,11 +125,14 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
             return <BrainCircuit {...props} />;
 
         // Transport Hubs
-        case "Silicon Valley":
-        case "Shenzhen":
-        case "Bangalore":
-        case "Tel Aviv":
-          return <Mountain {...props} />;
+        case "The Protocol":
+          return <Waypoints {...props} />;
+        case "The Framework":
+          return <Container {...props} />;
+        case "The API":
+          return <Code2 {...props} />;
+        case "The Platform":
+          return <Globe {...props} />;
         
         // Utilities
         case "Fiber Optic Network":
@@ -160,7 +141,7 @@ export function BoardSpaceIcon({ space, className }: BoardSpaceIconProps) {
           return <Unplug {...props} />;
 
         default:
-          return <DollarSign {...props} />;
+          return null;
       }
     default:
       return null;
