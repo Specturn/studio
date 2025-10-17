@@ -139,14 +139,15 @@ export function GameUI() {
   const handleSpaceAction = (space: BoardSpace, player: Player, diceRoll: number) => {
      // Influencer token check
      if (space.type === 'community-fund' || space.type === 'market-shift') {
+        const influencerLogs: string[] = [];
         setGameState(prev => {
             const newPlayers = prev.players.map(p => {
                 if (p.token === 'influencer' && p.id !== player.id) {
+                    influencerLogs.push(`${p.name} (Influencer) gained Ⓢ20.`);
                     return {...p, cash: p.cash + 20};
                 }
                 return p;
             });
-            const influencerLogs = newPlayers.filter((p, i) => prev.players[i].cash !== p.cash).map(p => `${p.name} (Influencer) gained Ⓢ20.`)
             return {...prev, players: newPlayers, gameLog: [...influencerLogs, ...prev.gameLog]};
         });
      }
@@ -167,7 +168,6 @@ export function GameUI() {
         if (owner && owner.id !== player.id) {
             // GHOST ABILITY
             if(player.token === 'ghost' && !player.ghostAbilityUsed) {
-                // For simplicity, we'll just have it trigger automatically. A real implementation would show a button.
                 setGameState(prev => {
                     const newPlayers = prev.players.map(p => p.id === player.id ? {...p, ghostAbilityUsed: true} : p);
                     return {...prev, players: newPlayers};
@@ -200,7 +200,6 @@ export function GameUI() {
                     rent = Math.floor(rent * 0.8);
                 }
             }
-
 
             setGameState(prev => {
                 const newPlayers = prev.players.map(p => {
@@ -392,7 +391,7 @@ export function GameUI() {
 
   return (
     <div className="flex flex-col min-h-screen w-full">
-      <div className="flex-grow grid grid-cols-[320px_1fr_320px] items-start gap-4 p-4">
+      <div className="flex-grow grid grid-cols-[auto_1fr_auto] items-start gap-4 p-4">
         <PlayerHand gameState={gameState} />
 
         <main className="flex-grow flex items-center justify-center min-h-0">
@@ -423,5 +422,7 @@ export function GameUI() {
     </div>
   );
 }
+
+    
 
     
