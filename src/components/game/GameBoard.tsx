@@ -14,7 +14,7 @@ export function GameBoard({ board, players }: GameBoardProps) {
     <div className="aspect-square w-full max-w-[100vh] mx-auto p-2">
       <div className="grid grid-cols-11 grid-rows-11 h-full w-full relative bg-card shadow-2xl rounded-lg border-4 border-primary/20">
         {board.map((space, index) => (
-          <BoardSpaceComponent key={space.id} space={space} index={index} />
+          <BoardSpaceComponent key={space.id} space={space} index={index} players={players} />
         ))}
 
         <div

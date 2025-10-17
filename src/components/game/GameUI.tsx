@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { GameBoard } from "./GameBoard";
 import { ActionPanel } from "./ActionPanel";
 import { initialGameState } from "@/lib/game-data";
 import type { GameState, PropertySpace, BoardSpace, ActionModalData } from "@/lib/game-types";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
@@ -159,21 +159,40 @@ export function GameUI() {
 
     if (actionModal.type === 'property') {
         const { space } = actionModal;
+        const owner = gameState.players.find(p => p.properties.includes(space.id));
         return (
             <>
-                <DialogHeader>
-                    <DialogTitle>{space.name}</DialogTitle>
-                    <DialogDescription>
-                        <Badge style={{backgroundColor: `var(--color-${space.group})`}} className="text-white my-2">{space.group}</Badge>
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="text-lg font-bold text-center p-4">
-                    Price: ${space.price.toLocaleString()}
+                <SheetHeader>
+                    <SheetTitle>{space.name}</SheetTitle>
+                    <SheetDescription>
+                        <Badge className="my-2">{space.group}</Badge>
+                    </SheetDescription>
+                </SheetHeader>
+                <div className="py-4 space-y-4">
+                    <div className="text-lg font-bold text-center p-4 rounded-lg bg-muted">
+                        Price: ${space.price.toLocaleString()}
+                    </div>
+                    <Card>
+                        <CardContent className="p-4">
+                            <h4 className="font-semibold mb-2">Rent</h4>
+                            <ul className="text-sm space-y-1">
+                                {space.rent.map((r, i) => (
+                                    <li key={i} className="flex justify-between">
+                                        <span>{i === 0 ? 'Site only' : `With ${i} server(s)`}</span>
+                                        <span className="font-semibold">${r.toLocaleString()}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </CardContent>
+                    </Card>
+                     {space.houseCost && (
+                         <div className="text-center text-sm text-muted-foreground">Server cost: ${space.houseCost.toLocaleString()}</div>
+                     )}
                 </div>
-                <DialogFooter>
+                <SheetFooter>
                     <Button variant="outline" onClick={() => setActionModal(null)}>Pass</Button>
-                    <Button onClick={handleBuyProperty}>Buy</Button>
-                </DialogFooter>
+                    <Button onClick={handleBuyProperty} disabled={!!owner}>Buy</Button>
+                </SheetFooter>
             </>
         )
     }
@@ -182,17 +201,17 @@ export function GameUI() {
         const { card, cardType } = actionModal;
         return (
              <>
-                <DialogHeader>
-                    <DialogTitle className="capitalize">{cardType.replace('-', ' ')}</DialogTitle>
-                </DialogHeader>
+                <SheetHeader>
+                    <SheetTitle className="capitalize">{cardType.replace('-', ' ')}</SheetTitle>
+                </SheetHeader>
                 <Card className="my-4">
                     <CardContent className="p-6 text-center">
                         <p className="text-lg">{card.description}</p>
                     </CardContent>
                 </Card>
-                <DialogFooter>
+                <SheetFooter>
                     <Button onClick={() => setActionModal(null)}>OK</Button>
-                </DialogFooter>
+                </SheetFooter>
             </>
         )
     }
@@ -212,11 +231,11 @@ export function GameUI() {
         />
       </div>
 
-       <Dialog open={!!actionModal} onOpenChange={(isOpen) => !isOpen && setActionModal(null)}>
-        <DialogContent>
+       <Sheet open={!!actionModal} onOpenChange={(isOpen) => !isOpen && setActionModal(null)}>
+        <SheetContent>
             {renderModalContent()}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
