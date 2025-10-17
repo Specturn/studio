@@ -55,7 +55,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isLeftCol = index > 10 && index < 20;
   const isRightCol = index > 30 && index < 40;
 
-  const baseClasses = "flex items-center justify-center text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
+  const baseClasses = "flex items-center justify-center text-center relative overflow-hidden bg-card/50 backdrop-blur-sm border border-white/10";
   const cornerClasses = "flex-col p-2";
   const sideClasses = "p-1 flex-col";
   
@@ -69,10 +69,10 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
-              "absolute h-2 w-full",
+              "absolute h-full w-2",
               groupColors[(space as PropertySpace).group],
-              (isTopRow || isRightCol || isLeftCol) && 'left-0 right-0 bottom-0',
-              (isBottomRow) && 'left-0 right-0 top-0',
+              (isTopRow) && 'bottom-0 left-0 right-0 w-full h-2',
+              (isBottomRow) && 'top-0 left-0 right-0 w-full h-2',
               isLeftCol && 'right-0 top-0 bottom-0 w-2 h-full',
               isRightCol && 'left-0 top-0 bottom-0 w-2 h-full',
             )}
