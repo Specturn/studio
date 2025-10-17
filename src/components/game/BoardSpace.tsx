@@ -19,28 +19,20 @@ type BoardSpaceProps = {
 };
 
 const getGridPosition = (index: number) => {
-  // 13x13 grid including corners
-  const size = 11; // 0-11
-  const span = 2;
-  const colStart = [
-      size + 1, ...Array.from({length: size - 1}, (_, i) => size - i), 1, ...Array.from({length: size - 1}, () => 1), 1, ...Array.from({length: size - 1}, (_, i) => i + 3), size + 1, ...Array.from({length: size - 1}, () => size + 1)
-  ];
-  const rowStart = [
-      size + 1, ...Array.from({length: size - 1}, () => size + 1), size + 1, ...Array.from({length: size - 1}, (_, i) => size - i), 1, ...Array.from({length: size - 1}, () => 1), 1, ...Array.from({length: size - 1}, (_, i) => i + 3)
-  ];
-
-  const colEnd = (index % (size-1) === 0) ? 'span 2' : undefined;
-  const rowEnd = (index % (size-1) === 0) ? 'span 2' : undefined;
-
-  if (index === 0) return { gridColumnStart: size + 1, gridRowStart: size + 1, gridColumnEnd: 'span 2', gridRowEnd: 'span 2' };
-  if (index > 0 && index < size) return { gridColumnStart: size - index + 1, gridRowStart: size + 1, gridRowEnd: 'span 2' };
-  if (index === size) return { gridColumnStart: 1, gridRowStart: size + 1, gridColumnEnd: 'span 2', gridRowEnd: 'span 2' };
-  if (index > size && index < size * 2) return { gridColumnStart: 1, gridRowStart: size - (index - size) + 1, gridColumnEnd: 'span 2' };
-  if (index === size * 2) return { gridColumnStart: 1, gridRowStart: 1, gridColumnEnd: 'span 2', gridRowEnd: 'span 2' };
-  if (index > size * 2 && index < size * 3) return { gridColumnStart: index - (size * 2) + 1, gridRowStart: 1, gridRowEnd: 'span 2' };
-  if (index === size * 3) return { gridColumnStart: size + 1, gridRowStart: 1, gridColumnEnd: 'span 2', gridRowEnd: 'span 2' };
-  if (index > size * 3 && index < size * 4) return { gridColumnStart: size + 1, gridRowStart: index - (size * 3) + 1, gridRowEnd: 'span 2' };
-  return {};
+    // Custom grid positions for a 13x13 grid
+    // Bottom row (left to right)
+    if (index === 0) return { gridArea: '12 / 12 / 14 / 14' }; // GO
+    if (index > 0 && index < 10) return { gridArea: `12 / ${12 - index} / 14 / ${13 - index}` };
+    // Left col (bottom to top)
+    if (index === 10) return { gridArea: '12 / 1 / 14 / 3' }; // Jail
+    if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
+    // Top row (left to right)
+    if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
+    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 2} / 3 / ${index - 20 + 3}` };
+    // Right col (top to bottom)
+    if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
+    if (index > 30 && index < 40) return { gridArea: `${index - 30 + 2} / 12 / ${index - 30 + 3} / 14` };
+    return {};
 };
 
 
@@ -62,13 +54,14 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isHorizontal = (index > 20 && index < 30) || (index > 0 && index < 10);
 
   const baseClasses = "flex items-center justify-center border border-foreground/10 text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
-  const cornerClasses = "col-span-2 row-span-2 flex-col p-2";
+  const cornerClasses = "flex-col p-2";
   const sideClasses = `p-1 ${isHorizontal ? 'flex-col' : 'flex-row'}`;
   
   const owner = players.find(p => space.type === 'property' && p.properties.includes(space.id));
   
   const spaceContent = (
     <div
+      style={getGridPosition(index)}
       className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
         <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>

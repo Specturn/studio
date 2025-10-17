@@ -23,7 +23,7 @@ export function GameBoard({ board, players }: GameBoardProps) {
 
         <div
           className={cn(
-            "col-start-3 col-span-9 row-start-3 row-span-9 flex flex-col items-center justify-center gap-4 p-4",
+            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-4 p-4",
             "border border-foreground/10 bg-background/50",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
           )}
