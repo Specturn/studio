@@ -71,7 +71,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
             className={cn(
               "absolute h-2 w-full",
               groupColors[(space as PropertySpace).group],
-              isTopRow && 'left-0 right-0 top-0',
+              isTopRow && 'left-0 right-0 bottom-0',
               isBottomRow && 'left-0 right-0 top-0',
               isLeftCol && 'right-0 top-0 bottom-0 w-2 h-full',
               isRightCol && 'left-0 top-0 bottom-0 w-2 h-full',
@@ -98,7 +98,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
           <TooltipTrigger asChild>{spaceContent}</TooltipTrigger>
           <TooltipContent className="p-0 border-none bg-transparent shadow-2xl animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95">
              <Card className="w-64 border-primary/20">
-                {propSpace.group && <div className={cn("h-2 w-full", groupColors[propSpace.group])} />}
+                {propSpace.group && <div className={cn("h-4 w-full", groupColors[propSpace.group])} />}
                 <CardContent className="p-4 space-y-2">
                     <div className="flex items-center gap-3">
                         <BoardSpaceIcon space={propSpace} className="w-8 h-8" />
