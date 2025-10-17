@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
+import { BoardSpaceIcon } from "./BoardSpaceIcon";
 
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
@@ -104,7 +105,7 @@ export function GameUI() {
         }
      } else if (space.type === 'community-chest' || space.type === 'chance') {
         const card = space.type === 'community-chest' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
-        setActionModal({ type: 'event', card, cardType: space.type });
+        setActionModal({ type: 'event', card, cardType: space.type, space });
         // simplified logic, just show card
      } else if (space.type.includes('tax')){
         const taxAmount = (space as any).amount;
@@ -163,6 +164,9 @@ export function GameUI() {
         return (
             <>
                 <SheetHeader>
+                    <div className="flex justify-center mb-2">
+                      <BoardSpaceIcon space={space} className="w-10 h-10" />
+                    </div>
                     <SheetTitle>{space.name}</SheetTitle>
                     <SheetDescription>
                         <Badge className="my-2">{space.group}</Badge>
@@ -198,10 +202,13 @@ export function GameUI() {
     }
 
     if (actionModal.type === 'event') {
-        const { card, cardType } = actionModal;
+        const { card, cardType, space } = actionModal;
         return (
              <>
                 <SheetHeader>
+                   <div className="flex justify-center mb-2">
+                      <BoardSpaceIcon space={space} className="w-10 h-10" />
+                    </div>
                     <SheetTitle className="capitalize">{cardType.replace('-', ' ')}</SheetTitle>
                 </SheetHeader>
                 <Card className="my-4">

@@ -22,6 +22,7 @@ export type SpecialSpace = {
   name: string;
   type: "go" | "jail" | "free-parking" | "go-to-jail" | "community-chest" | "chance" | "income-tax" | "super-tax";
   amount?: number;
+  group?: string; // for icon mapping
 };
 
 export type BoardSpace = PropertySpace | SpecialSpace;
@@ -49,4 +50,5 @@ export type ActionModalData = {
     type: 'event';
     card: GameCard;
     cardType: 'community-chest' | 'chance';
+    space: BoardSpace;
 };

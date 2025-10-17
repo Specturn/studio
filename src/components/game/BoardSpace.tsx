@@ -8,6 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { BoardSpaceIcon } from "./BoardSpaceIcon";
 
 type BoardSpaceProps = {
   space: BoardSpaceType;
@@ -72,13 +73,15 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
               groupColors[space.group]
             )}
           />
-          <div className="mt-2 flex flex-col items-center justify-center h-full">
+          <div className="mt-2 flex flex-col items-center justify-center h-full gap-1">
+            <BoardSpaceIcon space={space} className="w-4 h-4" />
             <p className="font-bold uppercase tracking-tighter px-1">{space.name}</p>
           </div>
         </>
       ) : (
          <div className={cn("flex flex-col items-center justify-center gap-1 h-full w-full")}>
-            <p className={cn("font-bold uppercase", isCorner ? "text-xs" : "")}>{space.name}</p>
+            <BoardSpaceIcon space={space} className={cn("w-6 h-6", isCorner ? "w-8 h-8" : "")}/>
+            <p className={cn("font-bold uppercase", isCorner ? "text-xs mt-1" : "")}>{space.name}</p>
         </div>
       )}
     </div>
