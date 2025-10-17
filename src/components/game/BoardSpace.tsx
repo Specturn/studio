@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/tooltip";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "../ui/badge";
 
 const getGridPosition = (index: number) => {
     // Custom grid positions for a 13x13 grid
@@ -51,7 +50,11 @@ interface BoardSpaceProps {
 
 export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isCorner = index % 10 === 0;
-  const isHorizontal = (index > 20 && index < 30) || (index > 0 && index < 10);
+  const isTopRow = index > 20 && index < 30;
+  const isBottomRow = index > 0 && index < 10;
+  const isLeftCol = index > 10 && index < 20;
+  const isRightCol = index > 30 && index < 40;
+  const isHorizontal = isTopRow || isBottomRow;
 
   const baseClasses = "flex items-center justify-center border border-foreground/10 text-center relative overflow-hidden bg-card/50 backdrop-blur-sm";
   const cornerClasses = "flex-col p-2";
@@ -64,27 +67,27 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       style={getGridPosition(index)}
       className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
-        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
-        <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
+      <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(0deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
+      <div className="absolute inset-0 bg-grid-slate-100/10 [mask-image:linear-gradient(90deg,#fff,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(90deg,rgba(255,255,255,0.1),rgba(255,255,255,0))]"></div>
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
-              "absolute top-0 left-0 right-0 h-1.5",
+              "absolute h-1.5",
               groupColors[(space as PropertySpace).group],
-              isHorizontal && !isCorner && 'top-auto bottom-0',
-              !isHorizontal && !isCorner && (index > 10 && index < 20) && 'left-auto right-0 h-full w-1.5',
-              !isHorizontal && !isCorner && (index > 30 && index < 40) && 'right-auto left-0 h-full w-1.5'
+              (isTopRow || isBottomRow) && 'left-0 right-0 top-0',
+              isLeftCol && 'right-0 top-0 bottom-0 w-1.5',
+              isRightCol && 'left-0 top-0 bottom-0 w-1.5',
             )}
           />
       )}
-       <div className={cn("relative flex flex-col items-center justify-center gap-1.5 h-full w-full", isCorner ? "p-2" : "p-1")}>
+       <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
              {isCorner ? (
               <>
-                <BoardSpaceIcon space={space} className="w-10 h-10 drop-shadow-sm" />
-                <p className="font-bold uppercase tracking-tight text-sm mt-1">{space.name}</p>
+                <BoardSpaceIcon space={space} className="w-8 h-8 drop-shadow-sm" />
+                <p className="font-bold uppercase tracking-tight text-xs mt-1 text-center">{space.name}</p>
               </>
             ) : (
-              <p className={cn("font-bold uppercase tracking-tight text-[10px]", "px-1")}>{space.name}</p>
+              <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
             )}
         </div>
          {owner && (
@@ -105,7 +108,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
           <TooltipContent className="p-0 border-none bg-transparent shadow-2xl animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95">
              <Card className="w-64 border-primary/20">
                 {propSpace.group && <div className={cn("h-2 w-full", groupColors[propSpace.group])} />}
-                <CardContent className="p-4 space-y-3">
+                <CardContent className="p-4 space-y-2">
                     <div className="flex items-center gap-3">
                         <BoardSpaceIcon space={propSpace} className="w-8 h-8" />
                         <div>
@@ -123,12 +126,6 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
                         <div className="text-center">
                             Base Rent: <span className="font-bold">Ⓢ{propSpace.rent[0].toLocaleString()}</span>
                         </div>
-                    )}
-
-                    {owner && (
-                      <div className="text-center text-sm pt-2 border-t" style={{color: owner.color}}>
-                        Owned by: <span className="font-bold">{owner.name}</span>
-                      </div>
                     )}
                 </CardContent>
             </Card>
