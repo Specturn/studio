@@ -21,10 +21,10 @@ const getGridPosition = (index: number) => {
     if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
 
     if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
-    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 2} / 3 / ${index - 20 + 3}` };
+    if (index > 20 && index < 30) return { gridArea: `1 / ${2 + (index - 21)} / 3 / ${3 + (index - 21)}` };
 
     if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
-    if (index > 30 && index < 40) return { gridArea: `${index - 30 + 2} / 12 / ${index - 30 + 3} / 14` };
+    if (index > 30 && index < 40) return { gridArea: `${2 + (index - 31)} / 12 / ${3 + (index - 31)} / 14` };
 
     return {};
 };
@@ -77,10 +77,6 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const sideClasses = "p-1 flex-col";
   
   const owner = players.find(p => (space.type === 'property' || space.type === 'transport-hub' || space.type === 'utility') && p.properties.includes(space.id));
-
-  const ownerStyle = owner ? {
-    background: `radial-gradient(ellipse at center, ${hexToRgba(owner.color, 0.4)} 0%, ${hexToRgba(owner.color, 0)} 70%)`,
-  } : {};
   
   const spaceContent = (
     <div
@@ -107,8 +103,8 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
         </div>
          {owner && (
             <div 
-              style={ownerStyle} 
-              className="absolute inset-0"
+              style={{ backgroundColor: owner.color }} 
+              className="absolute top-1 right-1 w-3 h-3 rounded-full border-2 border-white"
             />
           )}
     </div>
