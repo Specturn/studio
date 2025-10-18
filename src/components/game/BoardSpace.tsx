@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { BoardSpace as BoardSpaceType, Player, PropertySpace } from "@/lib/game-types";
@@ -74,7 +75,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const cornerClasses = "flex-col p-2";
   const sideClasses = "p-1 flex-col";
   
-  const owner = players.find(p => space.type === 'property' && p.properties.includes(space.id));
+  const owner = players.find(p => (space.type === 'property' || space.type === 'transport-hub' || space.type === 'utility') && p.properties.includes(space.id));
 
   const ownerStyle = owner ? {
     background: `radial-gradient(ellipse at center, ${hexToRgba(owner.color, 0.4)} 0%, ${hexToRgba(owner.color, 0)} 70%)`,
@@ -104,7 +105,7 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
          {owner && (
             <div 
               style={ownerStyle} 
-              className="absolute inset-0 backdrop-blur-[1px]"
+              className="absolute inset-0"
             />
           )}
     </div>
