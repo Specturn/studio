@@ -35,8 +35,8 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete }: Ga
           )}
         >
             <div className="flex items-center gap-3 text-primary">
-                <Logo className="w-16 h-16" />
-                <h1 className="text-5xl font-bold tracking-tighter">CASHE</h1>
+                <Logo className="w-20 h-20" />
+                <h1 className="text-6xl font-bold tracking-tighter">CASHE</h1>
             </div>
             <div className="flex items-center justify-center gap-8">
                 <CardDeck type="community-fund" />
