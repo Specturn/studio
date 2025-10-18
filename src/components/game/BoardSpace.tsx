@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/tooltip";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
-import { parse } from "path";
 
 const getGridPosition = (index: number) => {
     // Grid is 13x13. Corners are 2x2. Side spaces are 1x2 or 2x1.
