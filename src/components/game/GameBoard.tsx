@@ -17,6 +17,14 @@ type GameBoardProps = {
 };
 
 export function GameBoard({ board, players, drawnCard, onAnimationComplete }: GameBoardProps) {
+  const playerPositions: { [key: number]: string[] } = {};
+  players.forEach(player => {
+    if (!playerPositions[player.position]) {
+      playerPositions[player.position] = [];
+    }
+    playerPositions[player.position].push(player.id);
+  });
+
   return (
     <div className="aspect-square w-full mx-auto p-4">
       <div className={cn(
@@ -44,9 +52,20 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete }: Ga
             </div>
         </div>
 
-        {players.map((player) => (
-          <PlayerToken key={player.id} player={player} />
-        ))}
+        {players.map((player) => {
+           const playersOnSpace = playerPositions[player.position] || [];
+           const totalOnSpace = playersOnSpace.length;
+           const spaceIndex = playersOnSpace.indexOf(player.id);
+
+          return (
+            <PlayerToken 
+              key={player.id} 
+              player={player}
+              totalOnSpace={totalOnSpace}
+              spaceIndex={spaceIndex}
+            />
+          );
+        })}
 
         {drawnCard && (
             <AnimatedCard 
