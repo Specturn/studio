@@ -15,17 +15,17 @@ export function CardDeck({ type }: CardDeckProps) {
     const label = isCommunity ? "Community Fund" : "Market Shift";
 
     return (
-        <div className="relative w-48 h-32 flex flex-col items-center justify-center">
+        <div className="relative w-40 h-28 flex flex-col items-center justify-center">
             {/* Base card */}
             <Card className={cn(
                 "absolute w-full h-full rounded-lg flex flex-col items-center justify-center text-center p-2 transition-all duration-300",
                 isCommunity ? "bg-blue-500/10 border-blue-500/50" : "bg-purple-500/10 border-purple-500/50"
             )}>
                  <Icon className={cn(
-                    "w-12 h-12 mb-1",
+                    "w-10 h-10 mb-1",
                     isCommunity ? "text-blue-400" : "text-purple-400"
                 )} />
-                <p className="font-bold text-sm tracking-tight">{label}</p>
+                <p className="font-bold text-xs tracking-tight">{label}</p>
             </Card>
 
             {/* Stack effect cards */}

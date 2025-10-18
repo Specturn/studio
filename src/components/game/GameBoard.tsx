@@ -5,6 +5,7 @@ import { PlayerToken } from "./PlayerToken";
 import { cn } from "@/lib/utils";
 import { CardDeck } from "./CardDeck";
 import { AnimatedCard } from "./AnimatedCard";
+import { Logo } from "../icons/Logo";
 
 
 type GameBoardProps = {
@@ -27,13 +28,19 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete }: Ga
 
         <div
           className={cn(
-            "col-start-3 col-end-12 row-start-3 row-end-12 flex items-center justify-center gap-8 p-4",
+            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-4 p-4",
             "border border-foreground/10 bg-background/50",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
           )}
         >
-          <CardDeck type="community-fund" />
-          <CardDeck type="market-shift" />
+            <div className="flex items-center gap-3 text-primary">
+                <Logo className="w-16 h-16" />
+                <h1 className="text-5xl font-bold tracking-tighter">CASHE</h1>
+            </div>
+            <div className="flex items-center justify-center gap-8">
+                <CardDeck type="community-fund" />
+                <CardDeck type="market-shift" />
+            </div>
         </div>
 
         {players.map((player) => (
