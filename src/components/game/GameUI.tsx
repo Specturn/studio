@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { GameBoard } from "./GameBoard";
 import { Controls } from "./Controls";
 import { initialGameState } from "@/lib/game-data";
-import type { GameState, PropertySpace, BoardSpace, ActionModalData, Player } from "@/lib/game-types";
+import type { GameState, PropertySpace, BoardSpace, ActionModalData, Player, GameCard } from "@/lib/game-types";
 import { useToast } from "@/hooks/use-toast";
 import {
   Sheet,
@@ -25,6 +25,7 @@ export function GameUI() {
   const [isRolling, setIsRolling] = useState(false);
   const [actionModal, setActionModal] = useState<ActionModalData | null>(null);
   const [showAnalystButton, setShowAnalystButton] = useState(false);
+  const [drawnCard, setDrawnCard] = useState<{card: GameCard, cardType: 'community-fund' | 'market-shift'} | null>(null);
 
   const { toast } = useToast();
 
@@ -49,7 +50,7 @@ export function GameUI() {
   }, []);
 
   const handleRollDice = (isReroll = false) => {
-    if (isRolling) return;
+    if (isRolling || drawnCard) return;
     setIsRolling(true);
     setShowAnalystButton(false);
 
@@ -73,6 +74,8 @@ export function GameUI() {
 
         let passedLaunchpad = false;
         let launchpadCash = 0;
+        let nextPlayer: Player | null = null;
+        let landedSpace: BoardSpace | null = null;
 
         setGameState((prev) => {
             const currentPlayer = prev.players[prev.currentPlayerIndex];
@@ -86,7 +89,7 @@ export function GameUI() {
                 analystAbilityUsed: isReroll ? true : currentPlayer.analystAbilityUsed
             };
             
-            const landedSpace = prev.board[newPosition];
+            landedSpace = prev.board[newPosition];
             const logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
 
             if (newPosition < currentPosition) {
@@ -94,6 +97,7 @@ export function GameUI() {
                 launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
                 newPlayers[prev.currentPlayerIndex].cash += launchpadCash;
             }
+            nextPlayer = newPlayers[prev.currentPlayerIndex];
             
             return {
                 ...prev,
@@ -103,24 +107,19 @@ export function GameUI() {
             };
         });
         
-        if (passedLaunchpad) {
-            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-            toast({ title: "Passed LAUNCHPAD!", description: `${currentPlayer.name} collected Ⓢ${launchpadCash}.` });
+        if (passedLaunchpad && nextPlayer) {
+            toast({ title: "Passed LAUNCHPAD!", description: `${nextPlayer.name} collected Ⓢ${launchpadCash}.` });
         }
         
-        const updatedGameState = {...gameState};
-        const nextPlayer = updatedGameState.players[updatedGameState.currentPlayerIndex];
-        const nextPosition = nextPlayer.position;
-        const landedSpace = updatedGameState.board[nextPosition];
-        const updatedPlayer = updatedGameState.players[updatedGameState.currentPlayerIndex];
-
         // Analyst ability check
-        if (updatedPlayer.token === 'analyst' && !updatedPlayer.analystAbilityUsed && !isReroll) {
+        if (nextPlayer && nextPlayer.token === 'analyst' && !nextPlayer.analystAbilityUsed && !isReroll) {
             setShowAnalystButton(true);
         }
 
         setTimeout(() => {
-          handleSpaceAction(landedSpace, updatedPlayer, totalRoll);
+          if (landedSpace && nextPlayer) {
+            handleSpaceAction(landedSpace, nextPlayer, totalRoll);
+          }
         }, 500);
 
         setIsRolling(false);
@@ -168,7 +167,7 @@ export function GameUI() {
         if (owner && owner.id !== player.id) {
             if(player.token === 'ghost' && !player.ghostAbilityUsed) {
                 const newPlayers = tempPlayers.map(p => p.id === player.id ? {...p, ghostAbilityUsed: true} : p);
-                setGameState(prev => ({...prev, players: newPlayers}));
+                tempPlayers = newPlayers;
                 ghostToast = { title: "Ghost Ability Used!", description: `${player.name} avoided paying rent this time.`};
             } else {
               let rent = 0;
@@ -219,7 +218,7 @@ export function GameUI() {
             analysisToast = { title: "Analysis Fee", description: `${player.name} paid a Ⓢ50 fee.`, variant: "destructive"};
         }
         const card = space.type === 'community-fund' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
-        setActionModal({ type: 'event', card, cardType: space.type, space });
+        setDrawnCard({ card, cardType: space.type });
      } else if (space.type === 'tax'){
         let taxAmount = (space as any).amount;
         if (player.token === 'vc') {
@@ -240,6 +239,12 @@ export function GameUI() {
      if(logisticsToast) toast(logisticsToast);
      if(ghostToast) toast(ghostToast);
      if(analysisToast) toast(analysisToast);
+  }
+
+  const handleAnimationComplete = () => {
+    if (!drawnCard) return;
+    setActionModal({ type: 'event', card: drawnCard.card, cardType: drawnCard.cardType, space: gameState.board[gameState.players[gameState.currentPlayerIndex].position] });
+    setDrawnCard(null);
   }
 
   const handleBuyProperty = () => {
@@ -406,7 +411,12 @@ export function GameUI() {
   return (
     <div className="relative flex w-full p-4 gap-4">
       <main className="flex-grow flex items-start justify-center">
-        <GameBoard board={gameState.board} players={gameState.players} />
+        <GameBoard 
+            board={gameState.board} 
+            players={gameState.players}
+            drawnCard={drawnCard}
+            onAnimationComplete={handleAnimationComplete}
+        />
       </main>
 
       <div className="sticky top-4 h-screen-minus-2rem">

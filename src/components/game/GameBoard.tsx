@@ -1,16 +1,20 @@
 "use client";
-import type { BoardSpace, Player } from "@/lib/game-types";
+import type { BoardSpace, Player, GameCard } from "@/lib/game-types";
 import { BoardSpace as BoardSpaceComponent } from "./BoardSpace";
 import { PlayerToken } from "./PlayerToken";
-import { Logo } from "../icons/Logo";
 import { cn } from "@/lib/utils";
+import { CardDeck } from "./CardDeck";
+import { AnimatedCard } from "./AnimatedCard";
+
 
 type GameBoardProps = {
   board: BoardSpace[];
   players: Player[];
+  drawnCard: { card: GameCard; cardType: 'community-fund' | 'market-shift' } | null;
+  onAnimationComplete: () => void;
 };
 
-export function GameBoard({ board, players }: GameBoardProps) {
+export function GameBoard({ board, players, drawnCard, onAnimationComplete }: GameBoardProps) {
   return (
     <div className="aspect-square w-full mx-auto p-4">
       <div className={cn(
@@ -23,21 +27,26 @@ export function GameBoard({ board, players }: GameBoardProps) {
 
         <div
           className={cn(
-            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-4 p-4",
+            "col-start-3 col-end-12 row-start-3 row-end-12 flex items-center justify-center gap-8 p-4",
             "border border-foreground/10 bg-background/50",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
           )}
         >
-          <Logo className="w-24 h-24 text-primary drop-shadow-[0_0px_15px_hsl(var(--primary)_/_0.5)]" />
-          <h1 className="text-4xl font-bold tracking-tighter text-center text-primary">
-            CASHE
-          </h1>
-          <h2 className="text-lg text-muted-foreground text-center">The Digital Venture Game</h2>
+          <CardDeck type="community-fund" />
+          <CardDeck type="market-shift" />
         </div>
 
         {players.map((player) => (
           <PlayerToken key={player.id} player={player} />
         ))}
+
+        {drawnCard && (
+            <AnimatedCard 
+                card={drawnCard.card} 
+                cardType={drawnCard.cardType}
+                onAnimationComplete={onAnimationComplete} 
+            />
+        )}
       </div>
     </div>
   );

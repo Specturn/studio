@@ -67,3 +67,26 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  @keyframes draw-card-community {
+    0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.2); opacity: 0; }
+    20% { transform: translate(-100%, -70%) rotate(-5deg) scale(0.25); opacity: 1; }
+    80% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  @keyframes draw-card-market {
+    0% { transform: translate(50%, -50%) rotate(0deg) scale(0.2); opacity: 0; }
+    20% { transform: translate(100%, -70%) rotate(5deg) scale(0.25); opacity: 1; }
+    80% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  .animate-draw-community {
+    animation: draw-card-community 1.5s ease-out forwards;
+  }
+  .animate-draw-market {
+    animation: draw-card-market 1.5s ease-out forwards;
+  }
+}
