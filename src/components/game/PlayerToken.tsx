@@ -1,8 +1,8 @@
+
 "use client";
 
 import type { Player } from "@/lib/game-types";
 import { cn } from "@/lib/utils";
-import { User } from "lucide-react";
 
 type PlayerTokenProps = {
   player: Player;
@@ -48,32 +48,21 @@ export function PlayerToken({ player }: PlayerTokenProps) {
   const coords = getCoordinatesForIndex(position);
 
   // Offset players slightly so they don't overlap perfectly
-  const randomOffsetX = (name.charCodeAt(0) % 10 - 5) * 3;
-  const randomOffsetY = (name.charCodeAt(1) % 10 - 5) * 3;
+  const randomOffsetX = (name.charCodeAt(0) % 10 - 5) * 2;
+  const randomOffsetY = (name.charCodeAt(1) % 10 - 5) * 2;
   
   const style: React.CSSProperties = {
     ...coords,
-    transform: 'translate(-50%, -50%)',
+    transform: `translate(calc(-50% + ${randomOffsetX}px), calc(-50% + ${randomOffsetY}px))`,
     transition: 'top 1s ease-in-out, right 1s ease-in-out, bottom 1s ease-in-out, left 1s ease-in-out',
     backgroundColor: color,
   };
-  
-  const innerStyle: React.CSSProperties = {
-     transform: `translate(${randomOffsetX}px, ${randomOffsetY}px)`,
-  }
 
   return (
     <div
+      title={name}
       style={style}
-      className="absolute z-10"
-    >
-       <div
-          title={name}
-          style={innerStyle}
-          className="h-6 w-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg"
-        >
-          <User className="h-4 w-4 text-white" />
-        </div>
-    </div>
+      className="absolute z-10 h-5 w-5 rounded-full border-2 border-white shadow-lg"
+    />
   );
 }
