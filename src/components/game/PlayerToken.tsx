@@ -15,33 +15,32 @@ const CORNER_SIZE_PERCENT = (2 / 13) * 100;
 const SIDE_SPACE_SIZE_PERCENT = (1 / 13) * 100;
 
 const getCoordinatesForIndex = (index: number) => {
-    // Bottom Row (0-10)
-    if (index === 0) return { bottom: '7.7%', right: '7.7%' }; // LAUNCHPAD
+    // Bottom Row (indexes 1-9)
     if (index > 0 && index < 10) {
-        const spaceIndex = 9 - (index - 1);
-        return { bottom: '7.7%', left: `${CORNER_SIZE_PERCENT + spaceIndex * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
+        const spaceFromCorner = 10 - index;
+        return { bottom: '7.7%', left: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
     }
-    if (index === 10) return { bottom: '7.7%', left: '7.7%' }; // Jail
-
-    // Left Row (11-20)
+    // Left Row (indexes 11-19)
     if (index > 10 && index < 20) {
-        const spaceIndex = 19 - index;
-        return { top: `${CORNER_SIZE_PERCENT + spaceIndex * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, left: '7.7%' };
+        const spaceFromCorner = 10 - (index - 10);
+        return { top: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, left: '7.7%' };
     }
-    if (index === 20) return { top: '7.7%', left: '7.7%' }; // Free Parking
-
-    // Top Row (21-30)
+    // Top Row (indexes 21-29)
     if (index > 20 && index < 30) {
-        const spaceIndex = index - 21;
-        return { top: '7.7%', left: `${CORNER_SIZE_PERCENT + spaceIndex * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
+        const spaceFromCorner = index - 20;
+        return { top: '7.7%', left: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
     }
-    if (index === 30) return { top: '7.7%', right: '7.7%' }; // Go to Jail
-
-    // Right Row (31-39)
+    // Right Row (indexes 31-39)
     if (index > 30 && index < 40) {
-        const spaceIndex = index - 31;
-        return { top: `${CORNER_SIZE_PERCENT + spaceIndex * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, right: '7.7%' };
+        const spaceFromCorner = index - 30;
+        return { top: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, right: '7.7%' };
     }
+
+    // Corner spaces
+    if (index === 0) return { bottom: '7.7%', right: '7.7%' }; // LAUNCHPAD (bottom-right)
+    if (index === 10) return { bottom: '7.7%', left: '7.7%' }; // Jail (bottom-left)
+    if (index === 20) return { top: '7.7%', left: '7.7%' }; // Free Parking (top-left)
+    if (index === 30) return { top: '7.7%', right: '7.7%' }; // Go to Jail (top-right)
 
     // Default for safety (LAUNCHPAD)
     return { bottom: '7.7%', right: '7.7%' };

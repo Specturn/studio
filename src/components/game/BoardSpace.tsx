@@ -21,7 +21,7 @@ const getGridPosition = (index: number) => {
     if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
 
     if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
-    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 2} / 3 / ${index - 20 + 3}` };
+    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 1} / 3 / ${index - 20 + 2}` };
 
     if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
     if (index > 30 && index < 40) return { gridArea: `${index - 30 + 2} / 12 / ${index - 30 + 3} / 14` };
