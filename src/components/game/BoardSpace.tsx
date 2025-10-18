@@ -28,6 +28,21 @@ const getGridPosition = (index: number) => {
     return {};
 };
 
+// Helper to convert hex to rgba
+const hexToRgba = (hex: string, alpha: number) => {
+    let r = 0, g = 0, b = 0;
+    if (hex.length === 4) {
+        r = parseInt(hex[1] + hex[1], 16);
+        g = parseInt(hex[2] + hex[2], 16);
+        b = parseInt(hex[3] + hex[3], 16);
+    } else if (hex.length === 7) {
+        r = parseInt(hex.substring(1, 3), 16);
+        g = parseInt(hex.substring(3, 5), 16);
+        b = parseInt(hex.substring(5, 7), 16);
+    }
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 
 const groupColors: { [key: string]: string } = {
   "brown": "bg-amber-800",
@@ -60,6 +75,10 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const sideClasses = "p-1 flex-col";
   
   const owner = players.find(p => space.type === 'property' && p.properties.includes(space.id));
+
+  const ownerStyle = owner ? {
+    background: `radial-gradient(ellipse at center, ${hexToRgba(owner.color, 0.4)} 0%, ${hexToRgba(owner.color, 0)} 70%)`,
+  } : {};
   
   const spaceContent = (
     <div
@@ -84,8 +103,8 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
         </div>
          {owner && (
             <div 
-              style={{ backgroundColor: owner.color }} 
-              className="absolute inset-0 bg-opacity-20 backdrop-blur-[1px]"
+              style={ownerStyle} 
+              className="absolute inset-0 backdrop-blur-[1px]"
             />
           )}
     </div>
