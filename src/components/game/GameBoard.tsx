@@ -1,3 +1,4 @@
+
 "use client";
 import type { BoardSpace, Player, GameCard } from "@/lib/game-types";
 import { BoardSpace as BoardSpaceComponent } from "./BoardSpace";
