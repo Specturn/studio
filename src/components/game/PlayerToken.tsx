@@ -10,55 +10,52 @@ type PlayerTokenProps = {
   spaceIndex: number;
 };
 
-// Dimensions based on a 13x13 grid where corners are 2x2 and sides are 10x2 or 2x10
-const CORNER_SIZE_PERCENT = (2 / 13) * 100; // ~15.38%
-const SIDE_SPACE_SIZE_PERCENT = (1 / 13) * 100; // ~7.69%
+// Dimensions based on a 13x13 grid where corners are 2x2 (taking up 2/13 of space)
+// and sides are 10 spaces of 1x2 or 2x1.
+const CORNER_SIZE_UNITS = 2;
+const SIDE_SPACE_COUNT = 9; // 10 spaces total, 9 between corners
+const TOTAL_UNITS = CORNER_SIZE_UNITS + SIDE_SPACE_COUNT; // 11 logical units of spaces. Corners are 1 unit, sides are 1 unit. Wait no.
+const GRID_SIZE = 13; // 13x13 grid
 
 const getCoordinatesForIndex = (index: number) => {
-    // Each row/column has 9 spaces between the corners.
-    // The total length of these 9 spaces is 9 * SIDE_SPACE_SIZE_PERCENT.
-    // The corners take up CORNER_SIZE_PERCENT.
-    // The total is CORNER_SIZE + 9 * SIDE_SPACE + CORNER_SIZE
+    // We are thinking in a 13-unit grid.
+    // Corners are 2x2 units.
+    // Side spaces are 1 unit wide/tall.
+    const cornerCenter = (1.5 / GRID_SIZE) * 100;
+    const sideCenter = (0.5 / GRID_SIZE) * 100;
     
-    // Centers of corner spaces (as a percentage from top/left)
-    const CORNER_CENTER = CORNER_SIZE_PERCENT / 2; // ~7.69%
-    
-    // Center of a side space.
-    const SIDE_CENTER_OFFSET = SIDE_SPACE_SIZE_PERCENT / 2; // ~3.85%
+    // Position of a space on a side row/col (from 0-8)
+    const sidePos = (i: number) => (((CORNER_SIZE_UNITS - 0.5) + i) / GRID_SIZE) * 100;
 
     // Bottom Row (indexes 1-9)
     if (index > 0 && index < 10) {
-        const spaceFromCorner = 10 - index;
-        const left = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
-        return { bottom: `${CORNER_CENTER}%`, left: `${left}%` };
+        const spaceNum = 8 - (index - 1); // 0-8, right to left
+        return { bottom: `${cornerCenter}%`, left: `${sidePos(spaceNum)}%` };
     }
     // Left Row (indexes 11-19)
     if (index > 10 && index < 20) {
-        const spaceFromCorner = index - 10;
-        const top = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
-        return { top: `${top}%`, left: `${CORNER_CENTER}%` };
+        const spaceNum = (index - 11); // 0-8, bottom to top
+        return { top: `${sidePos(8-spaceNum)}%`, left: `${cornerCenter}%` };
     }
     // Top Row (indexes 21-29)
     if (index > 20 && index < 30) {
-        const spaceFromCorner = index - 20;
-        const left = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
-        return { top: `${CORNER_CENTER}%`, left: `${left}%` };
+        const spaceNum = (index - 21); // 0-8, left to right
+        return { top: `${cornerCenter}%`, left: `${sidePos(spaceNum)}%` };
     }
     // Right Row (indexes 31-39)
     if (index > 30 && index < 40) {
-        const spaceFromCorner = index - 30;
-        const top = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
-        return { top: `${top}%`, right: `${CORNER_CENTER}%` };
+        const spaceNum = (index - 31); // 0-8, top to bottom
+        return { top: `${sidePos(spaceNum)}%`, right: `${cornerCenter}%` };
     }
 
     // Corner spaces
-    if (index === 0) return { bottom: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` }; // LAUNCHPAD (bottom-right)
-    if (index === 10) return { bottom: `${CORNER_CENTER}%`, left: `${CORNER_CENTER}%` }; // Jail (bottom-left)
-    if (index === 20) return { top: `${CORNER_CENTER}%`, left: `${CORNER_CENTER}%` }; // Free Parking (top-left)
-    if (index === 30) return { top: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` }; // Go to Jail (top-right)
+    if (index === 0) return { bottom: `${cornerCenter}%`, right: `${cornerCenter}%` }; // LAUNCHPAD (bottom-right)
+    if (index === 10) return { bottom: `${cornerCenter}%`, left: `${cornerCenter}%` }; // Jail (bottom-left)
+    if (index === 20) return { top: `${cornerCenter}%`, left: `${cornerCenter}%` }; // Free Parking (top-left)
+    if (index === 30) return { top: `${cornerCenter}%`, right: `${cornerCenter}%` }; // Go to Jail (top-right)
 
     // Default for safety (LAUNCHPAD)
-    return { bottom: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` };
+    return { bottom: `${cornerCenter}%`, right: `${cornerCenter}%` };
 };
 
 
@@ -100,4 +97,3 @@ export function PlayerToken({ player, totalOnSpace, spaceIndex }: PlayerTokenPro
     />
   );
 }
-
