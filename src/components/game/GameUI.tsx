@@ -72,55 +72,53 @@ export function GameUI() {
         ] as [number, number];
         const totalRoll = finalDice[0] + finalDice[1];
 
-        let passedLaunchpad = false;
-        let launchpadCash = 0;
-        let nextPlayer: Player | null = null;
-        let landedSpace: BoardSpace | null = null;
-
         setGameState((prev) => {
             const currentPlayer = prev.players[prev.currentPlayerIndex];
             const currentPosition = currentPlayer.position;
             const newPosition = (currentPosition + totalRoll) % prev.board.length;
             
             const newPlayers = [...prev.players];
-            newPlayers[prev.currentPlayerIndex] = {
+            const updatedPlayer = {
                 ...currentPlayer,
                 position: newPosition,
                 analystAbilityUsed: isReroll ? true : currentPlayer.analystAbilityUsed
             };
+            newPlayers[prev.currentPlayerIndex] = updatedPlayer;
             
-            landedSpace = prev.board[newPosition];
-            const logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
+            const landedSpace = prev.board[newPosition];
+            let logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
 
+            let passedLaunchpad = false;
+            let launchpadCash = 0;
             if (newPosition < currentPosition) {
                 passedLaunchpad = true;
                 launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
-                newPlayers[prev.currentPlayerIndex].cash += launchpadCash;
+                updatedPlayer.cash += launchpadCash;
             }
-            nextPlayer = newPlayers[prev.currentPlayerIndex];
             
-            return {
+            const newState = {
                 ...prev,
                 dice: finalDice,
                 players: newPlayers,
                 gameLog: [logMessage, ...prev.gameLog].slice(0, 50),
             };
-        });
-        
-        if (passedLaunchpad && nextPlayer) {
-            toast({ title: "Passed LAUNCHPAD!", description: `${nextPlayer.name} collected Ⓢ${launchpadCash}.` });
-        }
-        
-        // Analyst ability check
-        if (nextPlayer && nextPlayer.token === 'analyst' && !nextPlayer.analystAbilityUsed && !isReroll) {
-            setShowAnalystButton(true);
-        }
 
-        setTimeout(() => {
-          if (landedSpace && nextPlayer) {
-            handleSpaceAction(landedSpace, nextPlayer, totalRoll);
-          }
-        }, 500);
+            // We need to use functional updates or pass the new state directly
+            // to the next functions to avoid using stale state.
+            setTimeout(() => {
+              if (passedLaunchpad) {
+                toast({ title: "Passed LAUNCHPAD!", description: `${updatedPlayer.name} collected Ⓢ${launchpadCash}.` });
+              }
+              
+              if (updatedPlayer.token === 'analyst' && !updatedPlayer.analystAbilityUsed && !isReroll) {
+                  setShowAnalystButton(true);
+              }
+
+              handleSpaceAction(landedSpace, updatedPlayer, totalRoll, newState);
+            }, 500);
+
+            return newState;
+        });
 
         setIsRolling(false);
       }
@@ -131,15 +129,18 @@ export function GameUI() {
     handleRollDice(true);
   }
 
-  const handleSpaceAction = (space: BoardSpace, player: Player, diceRoll: number) => {
+  const handleSpaceAction = (space: BoardSpace, player: Player, diceRoll: number, currentState: GameState) => {
      const influencerLogs: string[] = [];
-     let tempPlayers = gameState.players;
-     let tempLog = gameState.gameLog;
+     let tempPlayers = [...currentState.players]; // Use a fresh copy of players from the LATEST state
+     let tempLog = [...currentState.gameLog];
      let rentToast: { title: string, description: string, variant?: "destructive" } | null = null;
      let taxToast: { title: string, description: string, variant?: "destructive" } | null = null;
      let logisticsToast: { title: string, description: string, variant?: "destructive" } | null = null;
      let ghostToast: { title: string, description: string } | null = null;
      let analysisToast: { title: string, description: string, variant?: "destructive" } | null = null;
+
+     // Ensure we're modifying the correct player object in the new array
+     let playerIndex = tempPlayers.findIndex(p => p.id === player.id);
 
      if (space.type === 'community-fund' || space.type === 'market-shift') {
         const influencerUpdates = tempPlayers.map(p => {
@@ -150,6 +151,7 @@ export function GameUI() {
             return p;
         });
         tempPlayers = influencerUpdates;
+        playerIndex = tempPlayers.findIndex(p => p.id === player.id); // Re-find index
         if(influencerLogs.length > 0) {
             tempLog = [...influencerLogs, ...tempLog];
         }
@@ -159,15 +161,13 @@ export function GameUI() {
         const owner = tempPlayers.find(p => p.properties.includes(space.id));
 
         if (space.type === 'transport-hub' && player.token === 'fabricator') {
-            const newPlayers = tempPlayers.map(p => p.id === player.id ? { ...p, cash: p.cash - 100 } : p);
-            tempPlayers = newPlayers;
+            tempPlayers[playerIndex] = { ...tempPlayers[playerIndex], cash: tempPlayers[playerIndex].cash - 100 };
             logisticsToast = { title: "Logistics Fee", description: `${player.name} paid Ⓢ100 for landing on a Transport Hub.`, variant: "destructive"};
         }
 
         if (owner && owner.id !== player.id) {
             if(player.token === 'ghost' && !player.ghostAbilityUsed) {
-                const newPlayers = tempPlayers.map(p => p.id === player.id ? {...p, ghostAbilityUsed: true} : p);
-                tempPlayers = newPlayers;
+                tempPlayers[playerIndex] = {...tempPlayers[playerIndex], ghostAbilityUsed: true};
                 ghostToast = { title: "Ghost Ability Used!", description: `${player.name} avoided paying rent this time.`};
             } else {
               let rent = 0;
@@ -175,7 +175,7 @@ export function GameUI() {
                   rent = (space as PropertySpace).rent[0];
               } else if (space.type === 'utility') {
                   const ownerUtilities = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => {
-                    const boardSpace = gameState.board.find(b => b.id === id);
+                    const boardSpace = currentState.board.find(b => b.id === id);
                     return boardSpace && boardSpace.type === 'utility';
                   }).length || 0;
                   const bothUtilitiesOwned = ownerUtilities === 2;
@@ -186,7 +186,7 @@ export function GameUI() {
                   rent = diceRoll * multiplier;
               } else if (space.type === 'transport-hub') {
                   const ownedHubs = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => {
-                    const boardSpace = gameState.board.find(b => b.id === id);
+                    const boardSpace = currentState.board.find(b => b.id === id);
                     return boardSpace && boardSpace.type === 'transport-hub';
                   }).length || 1;
                   rent = (space as PropertySpace).rent[ownedHubs - 1];
@@ -199,13 +199,11 @@ export function GameUI() {
                       rent = Math.floor(rent * 0.8);
                   }
               }
-
-              const finalPlayers = tempPlayers.map(p => {
-                  if (p.id === player.id) return {...p, cash: p.cash - rent};
-                  if (p.id === owner.id) return {...p, cash: p.cash + rent};
-                  return p;
-              });
-              tempPlayers = finalPlayers;
+              
+              const ownerIndex = tempPlayers.findIndex(p => p.id === owner.id);
+              if (playerIndex !== -1) tempPlayers[playerIndex] = {...tempPlayers[playerIndex], cash: tempPlayers[playerIndex].cash - rent};
+              if (ownerIndex !== -1) tempPlayers[ownerIndex] = {...tempPlayers[ownerIndex], cash: tempPlayers[ownerIndex].cash + rent};
+              
               rentToast = { title: "Rent Paid", description: `${player.name} paid Ⓢ${rent} to ${owner.name}.`, variant: "destructive" };
             }
         } else if (!owner) {
@@ -213,22 +211,17 @@ export function GameUI() {
         }
      } else if (space.type === 'community-fund' || space.type === 'market-shift') {
         if (space.type === 'market-shift' && player.token === 'analyst') {
-            const newPlayers = tempPlayers.map(p => p.id === player.id ? { ...p, cash: p.cash - 50 } : p);
-            tempPlayers = newPlayers;
+            tempPlayers[playerIndex] = { ...tempPlayers[playerIndex], cash: tempPlayers[playerIndex].cash - 50 };
             analysisToast = { title: "Analysis Fee", description: `${player.name} paid a Ⓢ50 fee.`, variant: "destructive"};
         }
-        const card = space.type === 'community-fund' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
+        const card = space.type === 'community-fund' ? currentState.communityChestCards[0] : currentState.chanceCards[0];
         setDrawnCard({ card, cardType: space.type });
      } else if (space.type === 'tax'){
         let taxAmount = (space as any).amount;
         if (player.token === 'vc') {
             taxAmount *= 2;
         }
-        const newPlayers = tempPlayers.map(p => {
-            if(p.id === player.id) return {...p, cash: p.cash - taxAmount };
-            return p;
-        });
-        tempPlayers = newPlayers;
+        tempPlayers[playerIndex] = {...tempPlayers[playerIndex], cash: tempPlayers[playerIndex].cash - taxAmount };
         taxToast = { title: "Tax Paid", description: `${player.name} paid Ⓢ${taxAmount} in taxes.`, variant: "destructive" };
      } 
       
@@ -444,3 +437,5 @@ export function GameUI() {
     </div>
   );
 }
+
+    
