@@ -29,7 +29,6 @@ export function GameUI() {
 
   const { toast } = useToast();
   
-  // Create a ref to hold the latest game state
   const gameStateRef = useRef(gameState);
   useEffect(() => {
     gameStateRef.current = gameState;
@@ -80,7 +79,6 @@ export function GameUI() {
         ] as [number, number];
         const totalRoll = finalDice[0] + finalDice[1];
 
-        // Use a function for setGameState to get the latest state
         setGameState(currentState => {
             const currentPlayer = currentState.players[currentState.currentPlayerIndex];
             const currentPosition = currentPlayer.position;
@@ -113,15 +111,17 @@ export function GameUI() {
             };
 
             setTimeout(() => {
+                const latestState = gameStateRef.current;
+                const playerForAction = latestState.players[latestState.currentPlayerIndex];
                 if (passedLaunchpad) {
-                    toast({ title: "Passed LAUNCHPAD!", description: `${updatedPlayer.name} collected Ⓢ${launchpadCash}.` });
+                    toast({ title: "Passed LAUNCHPAD!", description: `${playerForAction.name} collected Ⓢ${launchpadCash}.` });
                 }
                 
-                if (updatedPlayer.token === 'analyst' && !updatedPlayer.analystAbilityUsed && !isReroll) {
+                if (playerForAction.token === 'analyst' && !playerForAction.analystAbilityUsed && !isReroll) {
                     setShowAnalystButton(true);
                 }
 
-                handleSpaceAction(landedSpace, updatedPlayer, totalRoll);
+                handleSpaceAction(landedSpace, playerForAction, totalRoll);
             }, 500);
 
             return updatedState;
@@ -149,10 +149,9 @@ export function GameUI() {
         let tempLog = [...currentState.gameLog];
         let playerIndex = tempPlayers.findIndex(p => p.id === player.id);
         
-        // This is important to ensure we are modifying the correct player object from the current state
         if (playerIndex === -1) return currentState;
         
-        const currentPlayer = tempPlayers[playerIndex];
+        let currentPlayer = tempPlayers[playerIndex];
 
         if (space.type === 'community-fund' || space.type === 'market-shift') {
             const influencerUpdates = tempPlayers.map(p => {
@@ -164,6 +163,7 @@ export function GameUI() {
             });
             tempPlayers = influencerUpdates;
             playerIndex = tempPlayers.findIndex(p => p.id === player.id); // Re-find index
+            currentPlayer = tempPlayers[playerIndex];
             if(influencerLogs.length > 0) {
                 tempLog = [...influencerLogs, ...tempLog];
             }
@@ -173,13 +173,13 @@ export function GameUI() {
             const owner = tempPlayers.find(p => p.properties.includes(space.id));
 
             if (space.type === 'transport-hub' && currentPlayer.token === 'fabricator') {
-                tempPlayers[playerIndex] = { ...currentPlayer, cash: currentPlayer.cash - 100 };
+                currentPlayer = { ...currentPlayer, cash: currentPlayer.cash - 100 };
                 logisticsToast = { title: "Logistics Fee", description: `${currentPlayer.name} paid Ⓢ100 for landing on a Transport Hub.`, variant: "destructive"};
             }
 
             if (owner && owner.id !== currentPlayer.id) {
                 if(currentPlayer.token === 'ghost' && !currentPlayer.ghostAbilityUsed) {
-                    tempPlayers[playerIndex] = {...currentPlayer, ghostAbilityUsed: true};
+                    currentPlayer = {...currentPlayer, ghostAbilityUsed: true};
                     ghostToast = { title: "Ghost Ability Used!", description: `${currentPlayer.name} avoided paying rent this time.`};
                 } else {
                 let rent = 0;
@@ -213,7 +213,7 @@ export function GameUI() {
                 }
                 
                 const ownerIndex = tempPlayers.findIndex(p => p.id === owner.id);
-                if (playerIndex !== -1) tempPlayers[playerIndex] = {...tempPlayers[playerIndex], cash: tempPlayers[playerIndex].cash - rent};
+                currentPlayer = {...currentPlayer, cash: currentPlayer.cash - rent};
                 if (ownerIndex !== -1) tempPlayers[ownerIndex] = {...tempPlayers[ownerIndex], cash: tempPlayers[ownerIndex].cash + rent};
                 
                 rentToast = { title: "Rent Paid", description: `${currentPlayer.name} paid Ⓢ${rent} to ${owner.name}.`, variant: "destructive" };
@@ -223,7 +223,7 @@ export function GameUI() {
             }
         } else if (space.type === 'community-fund' || space.type === 'market-shift') {
             if (space.type === 'market-shift' && currentPlayer.token === 'analyst') {
-                tempPlayers[playerIndex] = { ...currentPlayer, cash: currentPlayer.cash - 50 };
+                currentPlayer = { ...currentPlayer, cash: currentPlayer.cash - 50 };
                 analysisToast = { title: "Analysis Fee", description: `${currentPlayer.name} paid a Ⓢ50 fee.`, variant: "destructive"};
             }
             const card = space.type === 'community-fund' ? currentState.communityChestCards[0] : currentState.chanceCards[0];
@@ -233,9 +233,11 @@ export function GameUI() {
             if (currentPlayer.token === 'vc') {
                 taxAmount *= 2;
             }
-            tempPlayers[playerIndex] = {...currentPlayer, cash: currentPlayer.cash - taxAmount };
+            currentPlayer = {...currentPlayer, cash: currentPlayer.cash - taxAmount };
             taxToast = { title: "Tax Paid", description: `${currentPlayer.name} paid Ⓢ${taxAmount} in taxes.`, variant: "destructive" };
         } 
+
+        tempPlayers[playerIndex] = currentPlayer;
         
         if(rentToast) toast(rentToast);
         if(taxToast) toast(taxToast);
@@ -254,11 +256,82 @@ export function GameUI() {
     setDrawnCard(null);
   }
 
+  const handleCardAction = () => {
+    if (actionModal?.type !== 'event') return;
+
+    const { card } = actionModal;
+
+    setGameState(currentState => {
+        let newPlayers = [...currentState.players];
+        let newLog = [...currentState.gameLog];
+        let player = newPlayers[currentState.currentPlayerIndex];
+        const playerIndex = currentState.currentPlayerIndex;
+
+        switch(card.id) {
+            case 'cc-1': // Collect 200
+                player = { ...player, cash: player.cash + 200 };
+                break;
+            case 'cc-2': // Pay 50
+                player = { ...player, cash: player.cash - 50 };
+                break;
+            case 'cc-3': // Get out of Beta Free
+                player = { ...player, getOutOfBetaCards: player.getOutOfBetaCards + 1 };
+                break;
+            case 'cc-4': // Go to Beta
+                player = { ...player, position: 10, inBetaTesting: true };
+                newLog.unshift(`${player.name} was sent to Beta Testing.`);
+                break;
+            case 'ch-1': // Advance to Launchpad
+                player = { ...player, position: 0, cash: player.cash + 200 };
+                newLog.unshift(`${player.name} advanced to LAUNCHPAD and collected Ⓢ200.`);
+                break;
+            case 'ch-2': // Collect 150
+                player = { ...player, cash: player.cash + 150 };
+                break;
+            case 'ch-3': // Pay 15 to each player
+                let totalPaid = 0;
+                newPlayers = newPlayers.map((p, index) => {
+                    if (index !== playerIndex) {
+                        totalPaid += 15;
+                        return { ...p, cash: p.cash + 15 };
+                    }
+                    return p;
+                });
+                player = { ...player, cash: player.cash - totalPaid };
+                break;
+            case 'ch-4': // Advance to nearest Transport Hub
+                const currentPos = player.position;
+                const hubPositions = [5, 15, 25, 35];
+                let nearestHub = hubPositions[0];
+                let minDistance = 40;
+                hubPositions.forEach(hubPos => {
+                    let distance = hubPos - currentPos;
+                    if (distance < 0) distance += 40;
+                    if (distance < minDistance) {
+                        minDistance = distance;
+                        nearestHub = hubPos;
+                    }
+                });
+                player = { ...player, position: nearestHub };
+                newLog.unshift(`${player.name} advanced to the nearest Transport Hub.`);
+                // Note: Rent logic for landing on hub needs to be re-triggered.
+                // This simplified version just moves the player.
+                break;
+        }
+
+        newPlayers[playerIndex] = player;
+        return { ...currentState, players: newPlayers, gameLog: newLog };
+    });
+
+    setActionModal(null);
+  };
+
   const handleBuyProperty = () => {
     if (actionModal?.type !== 'property') return;
     
+    const { space: property } = actionModal;
+    
     setGameState(currentState => {
-        const property = actionModal.space as PropertySpace;
         const currentPlayer = currentState.players[currentState.currentPlayerIndex];
         let price = property.price;
 
@@ -276,11 +349,11 @@ export function GameUI() {
             playerToUpdate.cash -= price;
             playerToUpdate.properties.push(property.id);
             newPlayers[playerIndex] = playerToUpdate;
-        }
 
-        toast({ title: "Property Acquired!", description: `${currentPlayer.name} acquired ${property.name} for Ⓢ${price}.` });
-        setActionModal(null);
+            toast({ title: "Property Acquired!", description: `${playerToUpdate.name} acquired ${property.name} for Ⓢ${price}.` });
+        }
         
+        setActionModal(null);
         return { ...currentState, players: newPlayers };
     });
 };
@@ -414,7 +487,7 @@ export function GameUI() {
                     </CardContent>
                 </Card>
                 <SheetFooter>
-                    <Button onClick={() => setActionModal(null)}>OK</Button>
+                    <Button onClick={handleCardAction}>OK</Button>
                 </SheetFooter>
             </>
         )
@@ -457,3 +530,5 @@ export function GameUI() {
     </div>
   );
 }
+
+    
