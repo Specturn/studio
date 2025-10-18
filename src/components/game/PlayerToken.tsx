@@ -11,39 +11,54 @@ type PlayerTokenProps = {
 };
 
 // Dimensions based on a 13x13 grid where corners are 2x2 and sides are 10x2 or 2x10
-const CORNER_SIZE_PERCENT = (2 / 13) * 100;
-const SIDE_SPACE_SIZE_PERCENT = (1 / 13) * 100;
+const CORNER_SIZE_PERCENT = (2 / 13) * 100; // ~15.38%
+const SIDE_SPACE_SIZE_PERCENT = (1 / 13) * 100; // ~7.69%
 
 const getCoordinatesForIndex = (index: number) => {
+    // Each row/column has 9 spaces between the corners.
+    // The total length of these 9 spaces is 9 * SIDE_SPACE_SIZE_PERCENT.
+    // The corners take up CORNER_SIZE_PERCENT.
+    // The total is CORNER_SIZE + 9 * SIDE_SPACE + CORNER_SIZE
+    
+    // Centers of corner spaces (as a percentage from top/left)
+    const CORNER_CENTER = CORNER_SIZE_PERCENT / 2; // ~7.69%
+    
+    // Center of a side space.
+    const SIDE_CENTER_OFFSET = SIDE_SPACE_SIZE_PERCENT / 2; // ~3.85%
+
     // Bottom Row (indexes 1-9)
     if (index > 0 && index < 10) {
         const spaceFromCorner = 10 - index;
-        return { bottom: '7.7%', left: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
+        const left = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
+        return { bottom: `${CORNER_CENTER}%`, left: `${left}%` };
     }
     // Left Row (indexes 11-19)
     if (index > 10 && index < 20) {
-        const spaceFromCorner = 10 - (index - 10);
-        return { top: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, left: '7.7%' };
+        const spaceFromCorner = index - 10;
+        const top = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
+        return { top: `${top}%`, left: `${CORNER_CENTER}%` };
     }
     // Top Row (indexes 21-29)
     if (index > 20 && index < 30) {
         const spaceFromCorner = index - 20;
-        return { top: '7.7%', left: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%` };
+        const left = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
+        return { top: `${CORNER_CENTER}%`, left: `${left}%` };
     }
     // Right Row (indexes 31-39)
     if (index > 30 && index < 40) {
         const spaceFromCorner = index - 30;
-        return { top: `${CORNER_SIZE_PERCENT + (spaceFromCorner-1) * SIDE_SPACE_SIZE_PERCENT + SIDE_SPACE_SIZE_PERCENT / 2}%`, right: '7.7%' };
+        const top = CORNER_SIZE_PERCENT + (spaceFromCorner * SIDE_SPACE_SIZE_PERCENT) - SIDE_CENTER_OFFSET;
+        return { top: `${top}%`, right: `${CORNER_CENTER}%` };
     }
 
     // Corner spaces
-    if (index === 0) return { bottom: '7.7%', right: '7.7%' }; // LAUNCHPAD (bottom-right)
-    if (index === 10) return { bottom: '7.7%', left: '7.7%' }; // Jail (bottom-left)
-    if (index === 20) return { top: '7.7%', left: '7.7%' }; // Free Parking (top-left)
-    if (index === 30) return { top: '7.7%', right: '7.7%' }; // Go to Jail (top-right)
+    if (index === 0) return { bottom: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` }; // LAUNCHPAD (bottom-right)
+    if (index === 10) return { bottom: `${CORNER_CENTER}%`, left: `${CORNER_CENTER}%` }; // Jail (bottom-left)
+    if (index === 20) return { top: `${CORNER_CENTER}%`, left: `${CORNER_CENTER}%` }; // Free Parking (top-left)
+    if (index === 30) return { top: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` }; // Go to Jail (top-right)
 
     // Default for safety (LAUNCHPAD)
-    return { bottom: '7.7%', right: '7.7%' };
+    return { bottom: `${CORNER_CENTER}%`, right: `${CORNER_CENTER}%` };
 };
 
 
@@ -85,3 +100,4 @@ export function PlayerToken({ player, totalOnSpace, spaceIndex }: PlayerTokenPro
     />
   );
 }
+
