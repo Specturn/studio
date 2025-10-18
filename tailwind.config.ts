@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 const config = {
@@ -18,6 +19,12 @@ const config = {
       },
     },
     extend: {
+      gridTemplateColumns: {
+        '13': 'repeat(13, minmax(0, 1fr))',
+      },
+      gridTemplateRows: {
+        '13': 'repeat(13, minmax(0, 1fr))',
+      },
       height: {
         "screen-minus-2rem": "calc(100vh - 2rem)",
       },

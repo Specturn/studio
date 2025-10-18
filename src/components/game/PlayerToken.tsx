@@ -9,40 +9,41 @@ type PlayerTokenProps = {
   spaceIndex: number;
 };
 
-// The board is a 11x11 grid. Each space is 1/11th of the width/height.
+// The board is a 13x13 grid. Each space is 1/13th of the width/height.
 const getCoordinatesForIndex = (index: number) => {
     // Returns position of the center of a space in percentages
-    const spaceSize = 100 / 11;
-    const cornerPos = spaceSize / 2; // Center of a corner space
-    const sidePos = (i: number) => cornerPos + (i * spaceSize);
+    const cornerSize = (100 / 13) * 2;
+    const propSize = 100 / 13;
 
-    // LAUNCHPAD (bottom-right corner)
-    if (index === 0) return { bottom: `${cornerPos}%`, right: `${cornerPos}%` };
-    // Bottom Row (indexes 1-9)
+    const cornerPos = (i: number) => propSize * i + (cornerSize / 2);
+    const propPos = (i: number) => cornerSize + propSize * i + (propSize / 2);
+
+    // Bottom Row
+    if (index === 0) return { bottom: `${cornerSize / 2}%`, right: `${cornerSize / 2}%` };
     if (index > 0 && index < 10) {
-        return { bottom: `${cornerPos}%`, right: `${sidePos(10 - index)}%` };
+        return { bottom: `${cornerSize / 2}%`, right: `${propPos(9 - index)}%` };
     }
-    // JAIL (bottom-left corner)
-    if (index === 10) return { bottom: `${cornerPos}%`, left: `${cornerPos}%` };
-    // Left Row (indexes 11-19)
+    
+    // Left Row
+    if (index === 10) return { bottom: `${cornerSize / 2}%`, left: `${cornerSize / 2}%` };
     if (index > 10 && index < 20) {
-        return { bottom: `${sidePos(index - 10)}%`, left: `${cornerPos}%` };
+        return { bottom: `${propPos(index - 11)}%`, left: `${cornerSize / 2}%` };
     }
-    // FREE PARKING (top-left corner)
-    if (index === 20) return { top: `${cornerPos}%`, left: `${cornerPos}%` };
-    // Top Row (indexes 21-29)
+    
+    // Top Row
+    if (index === 20) return { top: `${cornerSize / 2}%`, left: `${cornerSize / 2}%` };
     if (index > 20 && index < 30) {
-        return { top: `${cornerPos}%`, left: `${sidePos(index - 20)}%` };
+        return { top: `${cornerSize / 2}%`, left: `${propPos(index - 21)}%` };
     }
-    // GO TO JAIL (top-right corner)
-    if (index === 30) return { top: `${cornerPos}%`, right: `${cornerPos}%` };
-    // Right Row (indexes 31-39)
+    
+    // Right Row
+    if (index === 30) return { top: `${cornerSize / 2}%`, right: `${cornerSize / 2}%` };
     if (index > 30 && index < 40) {
-        return { top: `${sidePos(index - 30)}%`, right: `${cornerPos}%` };
+        return { top: `${propPos(index - 31)}%`, right: `${cornerSize / 2}%` };
     }
 
     // Default for safety (LAUNCHPAD)
-    return { bottom: `${cornerPos}%`, right: `${cornerPos}%` };
+    return { bottom: '0%', right: '0%' };
 };
 
 
