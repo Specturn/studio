@@ -12,7 +12,7 @@ type GameBoardProps = {
 
 export function GameBoard({ board, players }: GameBoardProps) {
   return (
-    <div className="aspect-square w-full max-w-[100vh] mx-auto p-4">
+    <div className="aspect-square w-full mx-auto p-4">
       <div className={cn(
         "grid grid-cols-13 grid-rows-13 h-full w-full relative rounded-lg border-4 border-primary/20",
         "bg-gradient-to-br from-card via-background to-card shadow-2xl"

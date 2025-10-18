@@ -18,6 +18,9 @@ const config = {
       },
     },
     extend: {
+      height: {
+        "screen-minus-2rem": "calc(100vh - 2rem)",
+      },
       fontFamily: {
         body: ["Inter", "sans-serif"],
         headline: ["Inter", "sans-serif"],

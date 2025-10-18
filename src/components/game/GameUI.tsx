@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { GameBoard } from "./GameBoard";
+import { Controls } from "./Controls";
 import { initialGameState } from "@/lib/game-data";
 import type { GameState, PropertySpace, BoardSpace, ActionModalData, Player } from "@/lib/game-types";
 import { useToast } from "@/hooks/use-toast";
@@ -18,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
-import { Controls } from "./Controls";
 
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
@@ -30,13 +30,12 @@ export function GameUI() {
 
   useEffect(() => {
     // Apply starting game effects from tokens
-    const logMessages: string[] = [];
+    let logMessages: string[] = [];
     const newPlayers = initialGameState.players.map(p => {
         if (p.token === 'architect') {
             logMessages.push(`${p.name} (Architect) starts with Ⓢ100 less cash.`);
             return {...p, cash: p.cash - 100};
         }
-        // Add other start-of-game effects here
         return p;
     });
 
@@ -72,56 +71,55 @@ export function GameUI() {
         ] as [number, number];
         const totalRoll = finalDice[0] + finalDice[1];
 
-        const currentPlayer = gameState.players[gameState.currentPlayerIndex];
-        
         let passedLaunchpad = false;
         let launchpadCash = 0;
-        let nextPosition = 0;
 
         setGameState((prev) => {
-          const playerToUpdate = prev.players[prev.currentPlayerIndex];
-          const currentPosition = playerToUpdate.position;
-          const newPosition = (currentPosition + totalRoll) % prev.board.length;
-          nextPosition = newPosition;
+            const currentPlayer = prev.players[prev.currentPlayerIndex];
+            const currentPosition = currentPlayer.position;
+            const newPosition = (currentPosition + totalRoll) % prev.board.length;
+            
+            const newPlayers = [...prev.players];
+            newPlayers[prev.currentPlayerIndex] = {
+                ...currentPlayer,
+                position: newPosition,
+                analystAbilityUsed: isReroll ? true : currentPlayer.analystAbilityUsed
+            };
+            
+            const landedSpace = prev.board[newPosition];
+            const logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
 
-          const newPlayers = [...prev.players];
-          newPlayers[prev.currentPlayerIndex] = {
-            ...playerToUpdate,
-            position: newPosition,
-            analystAbilityUsed: isReroll ? true : playerToUpdate.analystAbilityUsed
-          };
-          
-          const landedSpace = prev.board[newPosition];
-          const logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
-
-          // Pass LAUNCHPAD
-          if (newPosition < currentPosition) {
-              passedLaunchpad = true;
-              launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
-              newPlayers[prev.currentPlayerIndex].cash += launchpadCash;
-          }
-          
-          return {
-            ...prev,
-            dice: finalDice,
-            players: newPlayers,
-            gameLog: [logMessage, ...prev.gameLog].slice(0, 50),
-          };
+            if (newPosition < currentPosition) {
+                passedLaunchpad = true;
+                launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
+                newPlayers[prev.currentPlayerIndex].cash += launchpadCash;
+            }
+            
+            return {
+                ...prev,
+                dice: finalDice,
+                players: newPlayers,
+                gameLog: [logMessage, ...prev.gameLog].slice(0, 50),
+            };
         });
         
         if (passedLaunchpad) {
+            const currentPlayer = gameState.players[gameState.currentPlayerIndex];
             toast({ title: "Passed LAUNCHPAD!", description: `${currentPlayer.name} collected Ⓢ${launchpadCash}.` });
         }
+        
+        const updatedGameState = {...gameState};
+        const nextPlayer = updatedGameState.players[updatedGameState.currentPlayerIndex];
+        const nextPosition = nextPlayer.position;
+        const landedSpace = updatedGameState.board[nextPosition];
+        const updatedPlayer = updatedGameState.players[updatedGameState.currentPlayerIndex];
 
         // Analyst ability check
-        if (currentPlayer.token === 'analyst' && !currentPlayer.analystAbilityUsed && !isReroll) {
+        if (updatedPlayer.token === 'analyst' && !updatedPlayer.analystAbilityUsed && !isReroll) {
             setShowAnalystButton(true);
         }
 
-        // Check space action
         setTimeout(() => {
-          const landedSpace = gameState.board[nextPosition];
-          const updatedPlayer = gameState.players[gameState.currentPlayerIndex];
           handleSpaceAction(landedSpace, updatedPlayer, totalRoll);
         }, 500);
 
@@ -138,12 +136,11 @@ export function GameUI() {
      const influencerLogs: string[] = [];
      let tempPlayers = gameState.players;
      let tempLog = gameState.gameLog;
-
-     let rentToast: { title: string, description: string, variant: "destructive" } | null = null;
-     let taxToast: { title: string, description: string, variant: "destructive" } | null = null;
-     let logisticsToast: { title: string, description: string, variant: "destructive" } | null = null;
+     let rentToast: { title: string, description: string, variant?: "destructive" } | null = null;
+     let taxToast: { title: string, description: string, variant?: "destructive" } | null = null;
+     let logisticsToast: { title: string, description: string, variant?: "destructive" } | null = null;
      let ghostToast: { title: string, description: string } | null = null;
-     let analysisToast: { title: string, description: string, variant: "destructive" } | null = null;
+     let analysisToast: { title: string, description: string, variant?: "destructive" } | null = null;
 
      if (space.type === 'community-fund' || space.type === 'market-shift') {
         const influencerUpdates = tempPlayers.map(p => {
@@ -176,7 +173,7 @@ export function GameUI() {
             } else {
               let rent = 0;
               if (space.type === 'property'){
-                  rent = (space as PropertySpace).rent[0]; // Simplified rent
+                  rent = (space as PropertySpace).rent[0];
               } else if (space.type === 'utility') {
                   const ownerUtilities = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => {
                     const boardSpace = gameState.board.find(b => b.id === id);
@@ -407,13 +404,13 @@ export function GameUI() {
   }
 
   return (
-    <div className="flex flex-col min-h-0 w-full p-4 gap-4">
-      <div className="flex-grow grid grid-cols-[1fr_auto] items-start gap-4">
-        <main className="flex-grow flex items-center justify-center min-h-0">
-          <GameBoard board={gameState.board} players={gameState.players} />
-        </main>
+    <div className="relative flex w-full p-4 gap-4">
+      <main className="flex-grow flex items-start justify-center">
+        <GameBoard board={gameState.board} players={gameState.players} />
+      </main>
 
-        <Controls 
+      <div className="sticky top-4 h-screen-minus-2rem">
+         <Controls
           gameState={gameState}
           onRollDice={() => handleRollDice()}
           onEndTurn={handleEndTurn}
@@ -421,7 +418,7 @@ export function GameUI() {
           onSetCurrentPlayer={handleSetCurrentPlayer}
         />
       </div>
-      
+
       {showAnalystButton && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-50">
             <Button onClick={handleAnalystReroll} variant="destructive" size="lg">Use Analyst Ability (Re-roll)</Button>
