@@ -23,6 +23,7 @@ import { BoardSpaceIcon } from "./BoardSpaceIcon";
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [isRolling, setIsRolling] = useState(false);
+  const [hasRolled, setHasRolled] = useState(false);
   const [actionModal, setActionModal] = useState<ActionModalData | null>(null);
   const [showAnalystButton, setShowAnalystButton] = useState(false);
   const [drawnCard, setDrawnCard] = useState<{card: GameCard, cardType: 'community-fund' | 'market-shift'} | null>(null);
@@ -56,7 +57,7 @@ export function GameUI() {
   }, []);
 
   const handleRollDice = (isReroll = false) => {
-    if (isRolling || drawnCard) return;
+    if (isRolling || drawnCard || hasRolled) return;
     setIsRolling(true);
     setShowAnalystButton(false);
 
@@ -80,28 +81,28 @@ export function GameUI() {
         const totalRoll = finalDice[0] + finalDice[1];
 
         setGameState(currentState => {
-            const currentPlayer = currentState.players[currentState.currentPlayerIndex];
-            const currentPosition = currentPlayer.position;
+            const player = currentState.players[currentState.currentPlayerIndex];
+            const currentPosition = player.position;
             const newPosition = (currentPosition + totalRoll) % currentState.board.length;
             
-            const newPlayers = [...currentState.players];
-            const updatedPlayer = {
-                ...currentPlayer,
-                position: newPosition,
-                analystAbilityUsed: isReroll ? true : currentPlayer.analystAbilityUsed
-            };
-            newPlayers[currentState.currentPlayerIndex] = updatedPlayer;
-            
-            const landedSpace = currentState.board[newPosition];
-            let logMessage = `${currentPlayer.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
-
             let passedLaunchpad = false;
             let launchpadCash = 0;
             if (newPosition < currentPosition) {
                 passedLaunchpad = true;
-                launchpadCash = 200 + (currentPlayer.token === 'evangelist' ? 50 : 0);
-                updatedPlayer.cash += launchpadCash;
+                launchpadCash = 200 + (player.token === 'evangelist' ? 50 : 0);
             }
+
+            const newPlayers = [...currentState.players];
+            const updatedPlayer = {
+                ...player,
+                position: newPosition,
+                cash: player.cash + launchpadCash,
+                analystAbilityUsed: isReroll ? true : player.analystAbilityUsed
+            };
+            newPlayers[currentState.currentPlayerIndex] = updatedPlayer;
+            
+            const landedSpace = currentState.board[newPosition];
+            let logMessage = `${player.name} rolled a ${totalRoll}${isReroll ? ' (Analyst reroll)' : ''} and landed on ${landedSpace.name}.`;
             
             const updatedState = {
                 ...currentState,
@@ -110,6 +111,7 @@ export function GameUI() {
                 gameLog: [logMessage, ...currentState.gameLog].slice(0, 50),
             };
 
+            // Using the ref to get the latest state for actions after the animation
             setTimeout(() => {
                 const latestState = gameStateRef.current;
                 const playerForAction = latestState.players[latestState.currentPlayerIndex];
@@ -128,11 +130,14 @@ export function GameUI() {
         });
 
         setIsRolling(false);
+        setHasRolled(true);
       }
     }, 100);
   };
 
   const handleAnalystReroll = () => {
+    // Undo the last move before re-rolling
+    setHasRolled(false);
     handleRollDice(true);
   }
 
@@ -363,9 +368,10 @@ export function GameUI() {
     setGameState((prev) => ({
       ...prev,
       currentPlayerIndex: (prev.currentPlayerIndex + 1) % prev.players.length,
-      gameLog: [`${prev.players[prev.currentPlayerIndex].name}'s turn ended.`, ...prev.gameLog].slice(0, 50),
+      gameLog: [`${prev.players[(prev.currentPlayerIndex + 1) % prev.players.length].name}'s turn.`, `${prev.players[prev.currentPlayerIndex].name}'s turn ended.`, ...prev.gameLog].slice(0, 50),
     }));
     setShowAnalystButton(false);
+    setHasRolled(false);
   };
 
   const handleSetCurrentPlayer = (playerIndex: number) => {
@@ -512,6 +518,7 @@ export function GameUI() {
           onEndTurn={handleEndTurn}
           isRolling={isRolling}
           onSetCurrentPlayer={handleSetCurrentPlayer}
+          hasRolled={hasRolled}
         />
       </div>
 
@@ -530,5 +537,3 @@ export function GameUI() {
     </div>
   );
 }
-
-    

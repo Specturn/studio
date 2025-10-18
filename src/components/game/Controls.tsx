@@ -30,6 +30,7 @@ type ControlsProps = {
   onEndTurn: () => void;
   isRolling: boolean;
   onSetCurrentPlayer: (playerIndex: number) => void;
+  hasRolled: boolean;
 };
 
 export function Controls({
@@ -38,6 +39,7 @@ export function Controls({
   onEndTurn,
   isRolling,
   onSetCurrentPlayer,
+  hasRolled,
 }: ControlsProps) {
   const { dice, gameLog, players, currentPlayerIndex } = gameState;
   const currentPlayer = players[currentPlayerIndex];
@@ -86,7 +88,7 @@ export function Controls({
       <div className="flex flex-col gap-3 w-full">
         <Button
           onClick={onRollDice}
-          disabled={isRolling}
+          disabled={isRolling || hasRolled}
           className="w-full"
           size="lg"
         >
@@ -94,7 +96,7 @@ export function Controls({
         </Button>
         <Button
           onClick={onEndTurn}
-          disabled={isRolling}
+          disabled={isRolling || !hasRolled}
           variant="secondary"
           className="w-full"
         >
