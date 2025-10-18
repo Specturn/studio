@@ -89,4 +89,17 @@
   .animate-draw-market {
     animation: draw-card-market 1.5s ease-out forwards;
   }
+  
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 10px -5px, 0 0 20px -10px, 0 0 30px -15px; }
+    50% { box-shadow: 0 0 10px 0px, 0 0 20px -5px, 0 0 30px -10px; }
+  }
+  .animate-pulse-glow-blue {
+    animation: pulse-glow 3s infinite ease-in-out;
+    --shadow-color: theme('colors.blue.500');
+  }
+   .animate-pulse-glow-purple {
+    animation: pulse-glow 3s infinite ease-in-out;
+    --shadow-color: theme('colors.purple.500');
+  }
 }
