@@ -21,10 +21,10 @@ const getGridPosition = (index: number) => {
     if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
 
     if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
-    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 1} / 3 / ${index - 20 + 2}` };
+    if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 2} / 3 / ${index - 20 + 3}` };
 
     if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
-    if (index > 30 && index < 40) return { gridArea: `${index - 30 + 2} / 12 / ${index - 30 + 3} / 14` };
+    if (index > 30 && index < 40) return { gridArea: `${index - 30 + 1} / 12 / ${index - 30 + 2} / 14` };
 
     return {};
 };
@@ -90,12 +90,14 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
-              "absolute h-full w-2",
+              "absolute",
               groupColors[(space as PropertySpace).group],
-              (isTopRow) && 'bottom-0 left-0 right-0 w-full h-2',
-              (isBottomRow) && 'top-0 left-0 right-0 w-full h-2',
-              isLeftCol && 'right-0 top-0 bottom-0 w-2 h-full',
-              isRightCol && 'left-0 top-0 bottom-0 w-2 h-full',
+              {
+                'top-0 left-0 right-0 h-2 w-full': isBottomRow,
+                'bottom-0 left-0 right-0 h-2 w-full': isTopRow,
+                'right-0 top-0 bottom-0 w-2 h-full': isLeftCol,
+                'left-0 top-0 bottom-0 w-2 h-full': isRightCol,
+              }
             )}
           />
       )}
