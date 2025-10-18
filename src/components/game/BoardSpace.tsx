@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
+import { parse } from "path";
 
 const getGridPosition = (index: number) => {
     // Grid is 13x13. Corners are 2x2. Side spaces are 1x2 or 2x1.
@@ -42,6 +43,14 @@ const groupColors: { [key: string]: string } = {
   "utility": "bg-gray-400",
 };
 
+// Helper function to convert hex to rgba
+const hexToRgba = (hex: string, alpha: number): string => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+};
+
 interface BoardSpaceProps {
   space: BoardSpaceType;
   index: number;
@@ -64,6 +73,14 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
       style={getGridPosition(index)}
       className={cn(baseClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
+        {owner && (
+            <div 
+              className="absolute inset-0 z-0"
+              style={{ 
+                background: `linear-gradient(to top, ${hexToRgba(owner.color, 0.6)} 0%, transparent 60%)` 
+              }} 
+            />
+        )}
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
             className={cn(
@@ -82,12 +99,6 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
             <BoardSpaceIcon space={space} className={cn("w-6 h-6", isCorner && "w-10 h-10")} />
             <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
         </div>
-         {owner && (
-            <div 
-              style={{ backgroundColor: owner.color }} 
-              className="absolute top-1 right-1 w-3 h-3 rounded-full border-2 border-white"
-            />
-          )}
     </div>
   );
 
