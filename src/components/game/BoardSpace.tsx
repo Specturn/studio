@@ -14,20 +14,21 @@ import { Card, CardContent } from "@/components/ui/card";
 
 const getGridPosition = (index: number) => {
     // Custom grid positions for a 13x13 grid
-    // Bottom row (left to right)
     if (index === 0) return { gridArea: '12 / 12 / 14 / 14' }; // GO
     if (index > 0 && index < 10) return { gridArea: `12 / ${12 - index} / 14 / ${13 - index}` };
-    // Left col (bottom to top)
+    
     if (index === 10) return { gridArea: '12 / 1 / 14 / 3' }; // Jail
     if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
-    // Top row (left to right)
+
     if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
     if (index > 20 && index < 30) return { gridArea: `1 / ${index - 20 + 2} / 3 / ${index - 20 + 3}` };
-    // Right col (top to bottom)
+
     if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
     if (index > 30 && index < 40) return { gridArea: `${index - 30 + 2} / 12 / ${index - 30 + 3} / 14` };
+
     return {};
 };
+
 
 // Helper to convert hex to rgba
 const hexToRgba = (hex: string, alpha: number) => {
