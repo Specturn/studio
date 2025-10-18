@@ -9,37 +9,36 @@ type PlayerTokenProps = {
   spaceIndex: number;
 };
 
-// The board is a 13x13 grid.
-// Corners are 2/13 wide/tall. Sides are 1/13.
-// Total side spaces = 9. Total units on a side = 2 (corner) + 9 (spaces) + 2 (corner) = 13.
+// The board is a 11x11 grid. Each space is 1/11th of the width/height.
 const getCoordinatesForIndex = (index: number) => {
     // Returns position of the center of a space in percentages
-    const cornerPos = (1 / 13) * 100; // Center of a 2x2 corner is 1 unit in.
-    const sidePos = (i: number) => (((2 + i) + 0.5) / 13) * 100; // Center of a 1-unit side space.
+    const spaceSize = 100 / 11;
+    const cornerPos = spaceSize / 2; // Center of a corner space
+    const sidePos = (i: number) => cornerPos + (i * spaceSize);
 
     // LAUNCHPAD (bottom-right corner)
     if (index === 0) return { bottom: `${cornerPos}%`, right: `${cornerPos}%` };
     // Bottom Row (indexes 1-9)
     if (index > 0 && index < 10) {
-        return { bottom: `${cornerPos}%`, right: `${sidePos(index - 1)}%` };
+        return { bottom: `${cornerPos}%`, right: `${sidePos(10 - index)}%` };
     }
     // JAIL (bottom-left corner)
     if (index === 10) return { bottom: `${cornerPos}%`, left: `${cornerPos}%` };
     // Left Row (indexes 11-19)
     if (index > 10 && index < 20) {
-        return { bottom: `${sidePos(index - 11)}%`, left: `${cornerPos}%` };
+        return { bottom: `${sidePos(index - 10)}%`, left: `${cornerPos}%` };
     }
     // FREE PARKING (top-left corner)
     if (index === 20) return { top: `${cornerPos}%`, left: `${cornerPos}%` };
     // Top Row (indexes 21-29)
     if (index > 20 && index < 30) {
-        return { top: `${cornerPos}%`, left: `${sidePos(index - 21)}%` };
+        return { top: `${cornerPos}%`, left: `${sidePos(index - 20)}%` };
     }
     // GO TO JAIL (top-right corner)
     if (index === 30) return { top: `${cornerPos}%`, right: `${cornerPos}%` };
     // Right Row (indexes 31-39)
     if (index > 30 && index < 40) {
-        return { top: `${sidePos(index - 31)}%`, right: `${cornerPos}%` };
+        return { top: `${sidePos(index - 30)}%`, right: `${cornerPos}%` };
     }
 
     // Default for safety (LAUNCHPAD)
@@ -89,4 +88,3 @@ export function PlayerToken({ player, totalOnSpace, spaceIndex }: PlayerTokenPro
     />
   );
 }
-

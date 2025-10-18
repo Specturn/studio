@@ -13,18 +13,18 @@ import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
 
 const getGridPosition = (index: number) => {
-    // Grid is 13x13. Corners are 2x2. Side spaces are 1x2 or 2x1.
-    if (index === 0) return { gridRow: '12 / span 2', gridColumn: '12 / span 2' }; // GO
-    if (index > 0 && index < 10) return { gridRow: '12 / span 2', gridColumn: `${12 - index} / span 1` };
+    // Grid is 11x11. Corners are 1x1. Side spaces are 1x1.
+    if (index === 0) return { gridRow: '11', gridColumn: '11' }; // GO (bottom-right)
+    if (index > 0 && index < 10) return { gridRow: '11', gridColumn: `${11 - index}` };
     
-    if (index === 10) return { gridRow: '12 / span 2', gridColumn: '1 / span 2' }; // Jail
-    if (index > 10 && index < 20) return { gridRow: `${12 - (index - 10)} / span 1`, gridColumn: '1 / span 2' };
+    if (index === 10) return { gridRow: '11', gridColumn: '1' }; // Jail (bottom-left)
+    if (index > 10 && index < 20) return { gridRow: `${11 - (index - 10)}`, gridColumn: '1' };
 
-    if (index === 20) return { gridRow: '1 / span 2', gridColumn: '1 / span 2' }; // Free Parking
-    if (index > 20 && index < 30) return { gridRow: '1 / span 2', gridColumn: `${2 + (index - 20)} / span 1` };
+    if (index === 20) return { gridRow: '1', gridColumn: '1' }; // Free Parking (top-left)
+    if (index > 20 && index < 30) return { gridRow: '1', gridColumn: `${1 + (index - 20)}` };
 
-    if (index === 30) return { gridRow: '1 / span 2', gridColumn: '12 / span 2' }; // Go to Jail
-    if (index > 30 && index < 40) return { gridRow: `${2 + (index - 30)} / span 1`, gridColumn: '12 / span 2' };
+    if (index === 30) return { gridRow: '1', gridColumn: '11' }; // Go to Jail (top-right)
+    if (index > 30 && index < 40) return { gridRow: `${1 + (index - 30)}`, gridColumn: '11' };
 
     return {};
 };
@@ -87,10 +87,11 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
               "absolute",
               groupColors[(space as PropertySpace).group],
               {
-                'top-0 left-0 right-0 h-2': isBottomRow,
-                'bottom-0 left-0 right-0 h-2': isTopRow,
-                'left-0 top-0 bottom-0 w-2': isLeftCol,
-                'right-0 top-0 bottom-0 w-2': isRightCol,
+                'top-0 left-0 right-0 h-2': isBottomRow && !isCorner,
+                'bottom-0 left-0 right-0 h-2': isTopRow && !isCorner,
+                'left-0 top-0 bottom-0 w-2': isLeftCol && !isCorner,
+                'right-0 top-0 bottom-0 w-2': isRightCol && !isCorner,
+                // Corners need special handling if they have colors, but they don't in standard monopoly
               }
             )}
           />
