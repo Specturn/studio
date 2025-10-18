@@ -16,6 +16,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Separator } from "../ui/separator";
 import { PlayerInfo, PlayerInfoDevSwitcher } from "./PlayerInfo";
+import { PlayerHand } from "./PlayerHand";
 
 const DiceIcon = ({ value, isRolling }: { value: number, isRolling: boolean }) => {
   const icons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
@@ -100,6 +101,10 @@ export function Controls({
           End Turn
         </Button>
       </div>
+
+      <Separator />
+
+      <PlayerHand gameState={gameState} />
 
       <Separator />
       

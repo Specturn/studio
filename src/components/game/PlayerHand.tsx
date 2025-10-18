@@ -1,17 +1,12 @@
 
 "use client";
-import { useState } from 'react';
 import type { GameState, PropertySpace } from '@/lib/game-types';
-import { Button } from '@/components/ui/button';
-import { Landmark, ArrowLeft, ArrowRight, WalletCards } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Landmark, WalletCards } from 'lucide-react';
 import { PlayerPropertyCard } from './PlayerPropertyCard';
 import { ScrollArea } from '../ui/scroll-area';
-import { Separator } from '../ui/separator';
 import { Card, CardContent } from '../ui/card';
 
 export function PlayerHand({ gameState }: { gameState: GameState }) {
-  const [isExpanded, setIsExpanded] = useState(true);
   const { players, currentPlayerIndex, board } = gameState;
   const currentPlayer = players[currentPlayerIndex];
 
@@ -24,38 +19,24 @@ export function PlayerHand({ gameState }: { gameState: GameState }) {
     if (!acc[group]) {
       acc[group] = [];
     }
-    acc[group].push(prop);
+    if(!acc[group].some(p => p.id === prop.id)){
+      acc[group].push(prop);
+    }
     return acc;
   }, {} as Record<string, PropertySpace[]>);
 
   const groupOrder = ['brown', 'light-blue', 'pink', 'orange', 'red', 'yellow', 'green', 'dark-blue', 'transport-hub', 'utility'];
 
-  if (!isExpanded) {
-    return (
-        <div className="flex-shrink-0 w-12 flex items-center justify-center">
-             <Button onClick={() => setIsExpanded(true)} size="icon" className="rounded-l-none h-16 w-10">
-                <ArrowRight />
-            </Button>
-        </div>
-    )
-  }
-
   return (
-    <div className={cn("w-80 flex-shrink-0 flex flex-col items-center gap-4 p-4 rounded-lg bg-card/80 backdrop-blur-sm border shadow-2xl transition-all duration-300",
-        !isExpanded && "w-0 p-0 -mr-4"
-    )}>
-        <div className="flex items-center justify-between w-full">
+    <div className="w-full flex flex-col items-center gap-4">
+        <div className="flex items-center justify-center w-full">
             <div className="flex items-center gap-2">
                 <Landmark />
                 <h3 className="font-semibold text-lg">Your Assets</h3>
             </div>
-             <Button onClick={() => setIsExpanded(false)} variant="ghost" size="icon">
-                <ArrowLeft />
-            </Button>
         </div>
-      <Separator />
 
-      <ScrollArea className="w-full flex-grow">
+      <ScrollArea className="w-full h-48">
         <div className='space-y-4 pr-4'>
             {currentPlayer.getOutOfBetaCards > 0 && (
                  <div className="space-y-2">

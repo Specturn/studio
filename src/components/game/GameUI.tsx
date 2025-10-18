@@ -19,7 +19,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "../ui/badge";
 import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Controls } from "./Controls";
-import { PlayerHand } from "./PlayerHand";
 
 export function GameUI() {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
@@ -140,6 +139,12 @@ export function GameUI() {
      let tempPlayers = gameState.players;
      let tempLog = gameState.gameLog;
 
+     let rentToast: { title: string, description: string, variant: "destructive" } | null = null;
+     let taxToast: { title: string, description: string, variant: "destructive" } | null = null;
+     let logisticsToast: { title: string, description: string, variant: "destructive" } | null = null;
+     let ghostToast: { title: string, description: string } | null = null;
+     let analysisToast: { title: string, description: string, variant: "destructive" } | null = null;
+
      if (space.type === 'community-fund' || space.type === 'market-shift') {
         const influencerUpdates = tempPlayers.map(p => {
             if (p.token === 'influencer' && p.id !== player.id) {
@@ -159,58 +164,62 @@ export function GameUI() {
 
         if (space.type === 'transport-hub' && player.token === 'fabricator') {
             const newPlayers = tempPlayers.map(p => p.id === player.id ? { ...p, cash: p.cash - 100 } : p);
-            setGameState(prev => ({ ...prev, players: newPlayers }));
-            toast({ title: "Logistics Fee", description: `${player.name} paid Ⓢ100 for landing on a Transport Hub.`, variant: "destructive"});
             tempPlayers = newPlayers;
+            logisticsToast = { title: "Logistics Fee", description: `${player.name} paid Ⓢ100 for landing on a Transport Hub.`, variant: "destructive"};
         }
 
         if (owner && owner.id !== player.id) {
             if(player.token === 'ghost' && !player.ghostAbilityUsed) {
                 const newPlayers = tempPlayers.map(p => p.id === player.id ? {...p, ghostAbilityUsed: true} : p);
                 setGameState(prev => ({...prev, players: newPlayers}));
-                toast({ title: "Ghost Ability Used!", description: `${player.name} avoided paying rent this time.`});
-                return;
-            }
+                ghostToast = { title: "Ghost Ability Used!", description: `${player.name} avoided paying rent this time.`};
+            } else {
+              let rent = 0;
+              if (space.type === 'property'){
+                  rent = (space as PropertySpace).rent[0]; // Simplified rent
+              } else if (space.type === 'utility') {
+                  const ownerUtilities = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => {
+                    const boardSpace = gameState.board.find(b => b.id === id);
+                    return boardSpace && boardSpace.type === 'utility';
+                  }).length || 0;
+                  const bothUtilitiesOwned = ownerUtilities === 2;
+                  let multiplier = bothUtilitiesOwned ? 10 : 4;
+                  if(owner.token === 'fabricator' && bothUtilitiesOwned) {
+                      multiplier = 12;
+                  }
+                  rent = diceRoll * multiplier;
+              } else if (space.type === 'transport-hub') {
+                  const ownedHubs = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => {
+                    const boardSpace = gameState.board.find(b => b.id === id);
+                    return boardSpace && boardSpace.type === 'transport-hub';
+                  }).length || 1;
+                  rent = (space as PropertySpace).rent[ownedHubs - 1];
+              }
+              
+              if (owner.token === 'visionary') {
+                  if (owner.visionaryColorGroup === (space as PropertySpace).group) {
+                      rent = Math.floor(rent * 1.2);
+                  } else {
+                      rent = Math.floor(rent * 0.8);
+                  }
+              }
 
-            let rent = 0;
-            if (space.type === 'property'){
-                rent = (space as PropertySpace).rent[0]; // Simplified rent
-            } else if (space.type === 'utility') {
-                const bothUtilitiesOwned = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => gameState.board.find(b => b.id === id)?.type === 'utility').length === 2;
-                let multiplier = bothUtilitiesOwned ? 10 : 4;
-                if(owner.token === 'fabricator' && bothUtilitiesOwned) {
-                    multiplier = 12;
-                }
-                rent = diceRoll * multiplier;
-            } else if (space.type === 'transport-hub') {
-                 const ownedHubs = tempPlayers.find(p => p.id === owner.id)?.properties.filter(id => gameState.board.find(b => b.id === id)?.type === 'transport-hub').length || 1;
-                 rent = (space as PropertySpace).rent[ownedHubs - 1];
+              const finalPlayers = tempPlayers.map(p => {
+                  if (p.id === player.id) return {...p, cash: p.cash - rent};
+                  if (p.id === owner.id) return {...p, cash: p.cash + rent};
+                  return p;
+              });
+              tempPlayers = finalPlayers;
+              rentToast = { title: "Rent Paid", description: `${player.name} paid Ⓢ${rent} to ${owner.name}.`, variant: "destructive" };
             }
-            
-            if (owner.token === 'visionary') {
-                if (owner.visionaryColorGroup === (space as PropertySpace).group) {
-                    rent = Math.floor(rent * 1.2);
-                } else {
-                    rent = Math.floor(rent * 0.8);
-                }
-            }
-
-            const finalPlayers = tempPlayers.map(p => {
-                if (p.id === player.id) return {...p, cash: p.cash - rent};
-                if (p.id === owner.id) return {...p, cash: p.cash + rent};
-                return p;
-            });
-            setGameState(prev => ({...prev, players: finalPlayers, gameLog: tempLog }));
-            toast({ title: "Rent Paid", description: `${player.name} paid Ⓢ${rent} to ${owner.name}.`, variant: "destructive" });
         } else if (!owner) {
             setActionModal({ type: 'property', space: space as PropertySpace });
         }
      } else if (space.type === 'community-fund' || space.type === 'market-shift') {
         if (space.type === 'market-shift' && player.token === 'analyst') {
             const newPlayers = tempPlayers.map(p => p.id === player.id ? { ...p, cash: p.cash - 50 } : p);
-            setGameState(prev => ({ ...prev, players: newPlayers }));
-            toast({ title: "Analysis Fee", description: `${player.name} paid a Ⓢ50 fee.`, variant: "destructive"});
             tempPlayers = newPlayers;
+            analysisToast = { title: "Analysis Fee", description: `${player.name} paid a Ⓢ50 fee.`, variant: "destructive"};
         }
         const card = space.type === 'community-fund' ? gameState.communityChestCards[0] : gameState.chanceCards[0];
         setActionModal({ type: 'event', card, cardType: space.type, space });
@@ -223,11 +232,17 @@ export function GameUI() {
             if(p.id === player.id) return {...p, cash: p.cash - taxAmount };
             return p;
         });
-        setGameState(prev => ({...prev, players: newPlayers, gameLog: tempLog}));
-        toast({ title: "Tax Paid", description: `${player.name} paid Ⓢ${taxAmount} in taxes.`, variant: "destructive" });
-     } else {
-        setGameState(prev => ({ ...prev, players: tempPlayers, gameLog: tempLog }));
-     }
+        tempPlayers = newPlayers;
+        taxToast = { title: "Tax Paid", description: `${player.name} paid Ⓢ${taxAmount} in taxes.`, variant: "destructive" };
+     } 
+      
+     setGameState(prev => ({ ...prev, players: tempPlayers, gameLog: tempLog }));
+
+     if(rentToast) toast(rentToast);
+     if(taxToast) toast(taxToast);
+     if(logisticsToast) toast(logisticsToast);
+     if(ghostToast) toast(ghostToast);
+     if(analysisToast) toast(analysisToast);
   }
 
   const handleBuyProperty = () => {
@@ -393,9 +408,7 @@ export function GameUI() {
 
   return (
     <div className="flex flex-col min-h-0 w-full p-4 gap-4">
-      <div className="flex-grow grid grid-cols-[auto_1fr_auto] items-start gap-4">
-        <PlayerHand gameState={gameState} />
-
+      <div className="flex-grow grid grid-cols-[1fr_auto] items-start gap-4">
         <main className="flex-grow flex items-center justify-center min-h-0">
           <GameBoard board={gameState.board} players={gameState.players} />
         </main>
