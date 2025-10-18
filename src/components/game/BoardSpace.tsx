@@ -13,38 +13,21 @@ import { BoardSpaceIcon } from "./BoardSpaceIcon";
 import { Card, CardContent } from "@/components/ui/card";
 
 const getGridPosition = (index: number) => {
-    // Custom grid positions for a 13x13 grid
-    if (index === 0) return { gridArea: '12 / 12 / 14 / 14' }; // GO
-    if (index > 0 && index < 10) return { gridArea: `12 / ${12 - index} / 14 / ${13 - index}` };
+    // Grid is 13x13. Corners are 2x2. Side spaces are 1x2 or 2x1.
+    if (index === 0) return { gridRow: '12 / span 2', gridColumn: '12 / span 2' }; // GO
+    if (index > 0 && index < 10) return { gridRow: '12 / span 2', gridColumn: `${12 - index} / span 1` };
     
-    if (index === 10) return { gridArea: '12 / 1 / 14 / 3' }; // Jail
-    if (index > 10 && index < 20) return { gridArea: `${12 - (index - 10)} / 1 / ${13 - (index - 10)} / 3` };
+    if (index === 10) return { gridRow: '12 / span 2', gridColumn: '1 / span 2' }; // Jail
+    if (index > 10 && index < 20) return { gridRow: `${12 - (index - 10)} / span 1`, gridColumn: '1 / span 2' };
 
-    if (index === 20) return { gridArea: '1 / 1 / 3 / 3' }; // Free Parking
-    if (index > 20 && index < 30) return { gridArea: `1 / ${2 + (index - 21)} / 3 / ${3 + (index - 21)}` };
+    if (index === 20) return { gridRow: '1 / span 2', gridColumn: '1 / span 2' }; // Free Parking
+    if (index > 20 && index < 30) return { gridRow: '1 / span 2', gridColumn: `${2 + (index - 20)} / span 1` };
 
-    if (index === 30) return { gridArea: '1 / 12 / 3 / 14' }; // Go to Jail
-    if (index > 30 && index < 40) return { gridArea: `${2 + (index - 31)} / 12 / ${3 + (index - 31)} / 14` };
+    if (index === 30) return { gridRow: '1 / span 2', gridColumn: '12 / span 2' }; // Go to Jail
+    if (index > 30 && index < 40) return { gridRow: `${2 + (index - 30)} / span 1`, gridColumn: '12 / span 2' };
 
     return {};
 };
-
-
-// Helper to convert hex to rgba
-const hexToRgba = (hex: string, alpha: number) => {
-    let r = 0, g = 0, b = 0;
-    if (hex.length === 4) {
-        r = parseInt(hex[1] + hex[1], 16);
-        g = parseInt(hex[2] + hex[2], 16);
-        b = parseInt(hex[3] + hex[3], 16);
-    } else if (hex.length === 7) {
-        r = parseInt(hex.substring(1, 3), 16);
-        g = parseInt(hex.substring(3, 5), 16);
-        b = parseInt(hex.substring(5, 7), 16);
-    }
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
 
 const groupColors: { [key: string]: string } = {
   "brown": "bg-amber-800",
@@ -72,16 +55,14 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
   const isLeftCol = index > 10 && index < 20;
   const isRightCol = index > 30 && index < 40;
 
-  const baseClasses = "flex items-center justify-center text-center relative overflow-hidden bg-card/50 backdrop-blur-sm border border-white/10";
-  const cornerClasses = "flex-col p-2";
-  const sideClasses = "p-1 flex-col";
+  const baseClasses = "relative flex items-center justify-center text-center overflow-hidden bg-card/50 backdrop-blur-sm border border-white/10";
   
   const owner = players.find(p => (space.type === 'property' || space.type === 'transport-hub' || space.type === 'utility') && p.properties.includes(space.id));
   
   const spaceContent = (
     <div
       style={getGridPosition(index)}
-      className={cn(baseClasses, isCorner ? cornerClasses : sideClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
+      className={cn(baseClasses, 'transition-all duration-200 ease-in-out hover:bg-card/80 hover:shadow-lg')}
     >
       {(space.type === "property" || space.type === "transport-hub" || space.type === "utility") && (space as PropertySpace).group && (
         <div
@@ -89,15 +70,15 @@ export function BoardSpace({ space, index, players }: BoardSpaceProps) {
               "absolute",
               groupColors[(space as PropertySpace).group],
               {
-                'top-0 left-0 right-0 h-2 w-full': isBottomRow,
-                'bottom-0 left-0 right-0 h-2 w-full': isTopRow,
-                'right-0 top-0 bottom-0 w-2 h-full': isLeftCol,
-                'left-0 top-0 bottom-0 w-2 h-full': isRightCol,
+                'top-0 left-0 right-0 h-2': isBottomRow,
+                'bottom-0 left-0 right-0 h-2': isTopRow,
+                'left-0 top-0 bottom-0 w-2': isLeftCol,
+                'right-0 top-0 bottom-0 w-2': isRightCol,
               }
             )}
           />
       )}
-       <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-2" : "p-1")}>
+       <div className={cn("relative flex flex-col items-center justify-center gap-1 h-full w-full", isCorner ? "p-4" : "p-1")}>
             <BoardSpaceIcon space={space} className={cn("w-6 h-6", isCorner && "w-10 h-10")} />
             <p className={cn("font-bold uppercase tracking-tight text-[9px] leading-tight text-center", "px-1")}>{space.name}</p>
         </div>
