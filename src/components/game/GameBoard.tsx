@@ -6,6 +6,7 @@ import { PlayerToken } from "./PlayerToken";
 import { cn } from "@/lib/utils";
 import { AnimatedCard } from "./AnimatedCard";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Logo } from "../icons/Logo";
 
 
 type GameBoardProps = {
@@ -37,19 +38,26 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete, game
 
         <div
           className={cn(
-            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-start gap-4 p-4",
+            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-4 p-4",
             "border border-foreground/10 bg-background/50 backdrop-blur-sm opacity-70",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.1),rgba(255,255,255,0))]"
           )}
         >
-            <h2 className="font-semibold text-lg tracking-tighter">Game Log</h2>
-            <ScrollArea className="h-full w-full rounded-md">
-              <div className="text-sm space-y-2 text-center p-2">
-                {gameLog.map((log, i) => (
-                  <p key={i}>{log}</p>
-                ))}
-              </div>
+          <div className="flex items-center gap-4">
+              <Logo className="w-12 h-12 text-primary" />
+              <h1 className="text-4xl font-bold tracking-tighter">CASHE</h1>
+          </div>
+
+          <div className="h-full w-full flex flex-col justify-end">
+            <h2 className="font-semibold text-lg tracking-tighter text-center mb-2">Game Log</h2>
+            <ScrollArea className="h-48 w-full rounded-md border p-2">
+                <div className="text-sm space-y-2 text-center">
+                    {gameLog.slice().reverse().map((log, i) => (
+                    <p key={i}>{log}</p>
+                    ))}
+                </div>
             </ScrollArea>
+          </div>
         </div>
 
         {players.map((player) => {
