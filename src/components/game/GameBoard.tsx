@@ -39,19 +39,19 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete, game
         <div
           className={cn(
             "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-4 p-4",
-            "border border-foreground/10 bg-background/50 backdrop-blur-sm opacity-70",
+            "border border-foreground/10 bg-background/50 backdrop-blur-sm",
             "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.1),rgba(255,255,255,0))]"
           )}
         >
-          <div className="flex items-center gap-4">
+          <div className="flex w-full justify-center items-center gap-4">
               <Logo className="w-12 h-12 text-primary" />
               <h1 className="text-4xl font-bold tracking-tighter">CASHE</h1>
           </div>
 
-          <div className="h-full w-full flex flex-col justify-end">
+          <div className="h-full w-full flex flex-col justify-end opacity-70">
             <ScrollArea className="h-48 w-full rounded-md border p-2">
                 <div className="text-sm space-y-2 text-center">
-                    {gameLog.slice().reverse().map((log, i) => (
+                    {gameLog.slice(0, 50).map((log, i) => (
                     <p key={i}>{log}</p>
                     ))}
                 </div>
