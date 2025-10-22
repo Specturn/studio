@@ -508,6 +508,7 @@ export function GameUI() {
             players={gameState.players}
             drawnCard={drawnCard}
             onAnimationComplete={handleAnimationComplete}
+            gameLog={gameState.gameLog}
         />
       </main>
 

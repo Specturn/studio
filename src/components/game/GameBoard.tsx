@@ -4,9 +4,8 @@ import type { BoardSpace, Player, GameCard } from "@/lib/game-types";
 import { BoardSpace as BoardSpaceComponent } from "./BoardSpace";
 import { PlayerToken } from "./PlayerToken";
 import { cn } from "@/lib/utils";
-import { CardDeck } from "./CardDeck";
 import { AnimatedCard } from "./AnimatedCard";
-import { Logo } from "../icons/Logo";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 
 type GameBoardProps = {
@@ -14,9 +13,10 @@ type GameBoardProps = {
   players: Player[];
   drawnCard: { card: GameCard; cardType: 'community-fund' | 'market-shift' } | null;
   onAnimationComplete: () => void;
+  gameLog: string[];
 };
 
-export function GameBoard({ board, players, drawnCard, onAnimationComplete }: GameBoardProps) {
+export function GameBoard({ board, players, drawnCard, onAnimationComplete, gameLog }: GameBoardProps) {
   const playerPositions: { [key: number]: string[] } = {};
   players.forEach(player => {
     if (!playerPositions[player.position]) {
@@ -37,19 +37,19 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete }: Ga
 
         <div
           className={cn(
-            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-center gap-8 p-4",
-            "border border-foreground/10 bg-background/50",
-            "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"
+            "col-start-3 col-end-12 row-start-3 row-end-12 flex flex-col items-center justify-start gap-4 p-4",
+            "border border-foreground/10 bg-background/50 backdrop-blur-sm opacity-70",
+            "bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.1),rgba(255,255,255,0))]"
           )}
         >
-            <div className="flex items-center gap-3 text-primary">
-                <Logo className="w-20 h-20" />
-                <h1 className="text-6xl font-bold tracking-tighter">CASHE</h1>
-            </div>
-            <div className="flex items-center justify-around gap-12">
-                <CardDeck type="community-fund" />
-                <CardDeck type="market-shift" />
-            </div>
+            <h2 className="font-semibold text-lg tracking-tighter">Game Log</h2>
+            <ScrollArea className="h-full w-full rounded-md">
+              <div className="text-sm space-y-2 text-center p-2">
+                {gameLog.map((log, i) => (
+                  <p key={i}>{log}</p>
+                ))}
+              </div>
+            </ScrollArea>
         </div>
 
         {players.map((player) => {
