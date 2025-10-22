@@ -49,7 +49,6 @@ export function GameBoard({ board, players, drawnCard, onAnimationComplete, game
           </div>
 
           <div className="h-full w-full flex flex-col justify-end">
-            <h2 className="font-semibold text-lg tracking-tighter text-center mb-2">Game Log</h2>
             <ScrollArea className="h-48 w-full rounded-md border p-2">
                 <div className="text-sm space-y-2 text-center">
                     {gameLog.slice().reverse().map((log, i) => (
